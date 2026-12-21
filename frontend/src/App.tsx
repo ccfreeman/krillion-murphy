@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { CreatureEmblem } from './components/CreatureEmblem';
 import { InsightFeedback } from './components/InsightFeedback';
 import { KrillSprite } from './components/KrillSprite';
 import { OceanBackdrop, WHALE_STOP } from './components/OceanBackdrop';
@@ -9,7 +10,6 @@ import { WhaleApproach } from './components/WhaleApproach';
 import { WhaleEnding } from './components/WhaleEnding';
 import { CREATURE_ENTRANCE_MS, CREATURE_EXIT_MS, MAX_ROUND_DEPTH_M } from './config/game';
 import { CREATURES } from './data/creatures';
-import { CreatureEmblem } from './components/CreatureEmblem';
 import { useNow } from './hooks/useNow';
 import { useVisualViewport } from './hooks/useVisualViewport';
 import { getDescent, getPublicQuestions } from './services/descent';
