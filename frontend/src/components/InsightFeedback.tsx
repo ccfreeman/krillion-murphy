@@ -17,18 +17,18 @@ export function InsightFeedback({ result, creature, isFinalDepth, onDescend }: P
       <div className="flex items-center gap-4">
         <CreatureEmblem depth={creature.depth} className="h-20 w-20" />
         <div className="text-left">
-          <p className="text-[11px] tracking-[0.25em] text-cyan-200/70">{creature.name.toUpperCase()}</p>
-          <p className="text-2xl font-bold text-rose-400">+{result.score} INSIGHT</p>
-          <p className="text-xs tracking-widest text-slate-300">{insightLabel(result.insightTier).toUpperCase()}</p>
+          <p className="font-pixel text-[8px] tracking-wide text-cyan-200/70">{creature.name.toUpperCase()}</p>
+          <p className="font-pixel mt-2 text-sm text-rose-400">+{result.score} INSIGHT</p>
+          <p className="font-pixel mt-2 text-[8px] tracking-wide text-slate-300">{insightLabel(result.insightTier).toUpperCase()}</p>
         </div>
       </div>
-      <p className="text-sm italic text-white/85">{result.flavorText}</p>
-      {result.timedOut && <p className="text-xs text-rose-300">THE MOMENT PASSED.</p>}
-      {result.repeatedPastLifeAnswer && <p className="text-xs text-amber-200">{ECHO_MESSAGE}</p>}
+      <p className="text-xl italic text-white/85">{result.flavorText}</p>
+      {result.timedOut && <p className="font-pixel text-[8px] text-rose-300">THE MOMENT PASSED.</p>}
+      {result.repeatedPastLifeAnswer && <p className="text-lg text-amber-200">{ECHO_MESSAGE}</p>}
       <button
         type="button"
         onClick={onDescend}
-        className="border-4 border-rose-300 bg-rose-500 px-8 py-3 text-sm font-bold tracking-[0.25em] text-slate-950 transition hover:bg-rose-400"
+        className="font-pixel border-4 border-rose-300 bg-rose-500 px-6 py-4 text-xs tracking-wider text-slate-950 transition hover:bg-rose-400"
       >
         {isFinalDepth ? 'MEET THE WHALE' : 'DESCEND'}
       </button>

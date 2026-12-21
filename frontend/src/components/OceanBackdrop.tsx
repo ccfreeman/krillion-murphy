@@ -134,7 +134,7 @@ function SurfaceDetails() {
       <div className="absolute inset-0 opacity-20" style={{ background: 'linear-gradient(110deg, transparent 20%, #ffffff 30%, transparent 40%, transparent 60%, #ffffff 68%, transparent 76%)' }} />
       <PixelClouds />
       <SurfaceWaterline />
-      <FishSchool className="top-[46%]" />
+      <BackgroundFish swimmers={SURFACE_FISH} />
     </>
   );
 }
@@ -142,7 +142,7 @@ function SurfaceDetails() {
 function DeepDetails() {
   return (
     <>
-      <FishSchool className="top-[22%]" />
+      <BackgroundFish swimmers={DEEP_FISH} />
       <div className="anim-drift absolute left-[30%] top-[60%] h-1 w-1 rounded-full bg-cyan-100/60" />
       <div className="anim-drift absolute left-[55%] top-[25%] h-1 w-1 rounded-full bg-cyan-100/50" />
       <div className="anim-drift absolute left-[70%] top-[75%] h-1.5 w-1.5 rounded-full bg-cyan-200/40" />
@@ -151,17 +151,59 @@ function DeepDetails() {
   );
 }
 
-function FishSchool({ className }: { className: string }) {
+interface FishSwimmer {
+  top: string;
+  /** Round-trip fish turn around at each edge; one-way fish loop back off-screen. */
+  turns: boolean;
+  duration: number;
+  delay: number;
+  width: string;
+}
+
+/** Slow, evenly spaced background swimmers. Some turn around, some keep one heading. */
+const SURFACE_FISH: FishSwimmer[] = [
+  { top: '30%', turns: true, duration: 80, delay: -4, width: 'w-10' },
+  { top: '42%', turns: false, duration: 70, delay: -18, width: 'w-8' },
+  { top: '56%', turns: true, duration: 95, delay: -30, width: 'w-12' },
+  { top: '70%', turns: false, duration: 75, delay: -9, width: 'w-9' },
+  { top: '84%', turns: true, duration: 65, delay: -22, width: 'w-10' },
+];
+
+const DEEP_FISH: FishSwimmer[] = [
+  { top: '16%', turns: false, duration: 85, delay: -6, width: 'w-10' },
+  { top: '30%', turns: true, duration: 72, delay: -20, width: 'w-8' },
+  { top: '44%', turns: true, duration: 100, delay: -12, width: 'w-12' },
+  { top: '58%', turns: false, duration: 68, delay: -26, width: 'w-9' },
+  { top: '72%', turns: true, duration: 90, delay: -2, width: 'w-10' },
+  { top: '86%', turns: false, duration: 78, delay: -34, width: 'w-8' },
+];
+
+function BackgroundFish({ swimmers }: { swimmers: FishSwimmer[] }) {
   return (
-    <div className={`absolute left-[10%] ${className} flex gap-10 opacity-60`}>
-      {[0, 1, 2, 3].map((i) => (
-        <svg key={i} viewBox="0 0 24 12" className="h-3 w-6" shapeRendering="crispEdges" aria-hidden="true">
-          <rect x="4" y="3" width="14" height="6" fill="#06223a" />
-          <rect x="16" y="1" width="6" height="10" fill="#06223a" />
-          <rect x="0" y="4" width="4" height="4" fill="#06223a" />
-        </svg>
+    <>
+      {swimmers.map((fish, i) => (
+        <div
+          key={i}
+          className={`absolute left-0 opacity-30 ${fish.turns ? 'anim-fish-round-trip' : 'anim-fish-one-way'}`}
+          style={{ top: fish.top, animationDuration: `${fish.duration}s`, animationDelay: `${fish.delay}s` }}
+        >
+          <PixelFish className={fish.width} />
+        </div>
       ))}
-    </div>
+    </>
+  );
+}
+
+/** Minimal 9x5 pixel fish silhouette: triangle tail, 1px pinch, oval body. */
+function PixelFish({ className }: { className: string }) {
+  return (
+    <svg viewBox="0 0 9 5" className={`h-auto ${className}`} shapeRendering="crispEdges" aria-hidden="true">
+      <rect x="0" y="0" width="1" height="5" fill="#04182a" />
+      <rect x="1" y="1" width="1" height="3" fill="#04182a" />
+      <rect x="0" y="2" width="9" height="1" fill="#04182a" />
+      <rect x="3" y="1" width="5" height="3" fill="#04182a" />
+      <rect x="4" y="0" width="3" height="5" fill="#04182a" />
+    </svg>
   );
 }
 
