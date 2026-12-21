@@ -5,7 +5,7 @@ export const INSIGHT_TIERS = ['still_water', 'faint_ripple', 'past_life_echo', '
 export type InsightTier = (typeof INSIGHT_TIERS)[number];
 
 export type GamePhase = 'intro' | 'playing' | 'eaten';
-export type RoundStage = 'answering' | 'submitting' | 'feedback';
+export type RoundStage = 'entering' | 'answering' | 'submitting' | 'feedback';
 
 /** Client-safe question: never contains answers, aliases, or anchors. */
 export interface PublicQuestion {
@@ -31,7 +31,7 @@ export interface DescentFile {
 export interface ScoreResult {
   questionId: string;
   guess: string;
-  score: number;
+  depthGainedM: number;
   insightTier: InsightTier;
   flavorText: string;
   timedOut: boolean;
@@ -42,7 +42,7 @@ export interface LifeRecord {
   incarnationNumber: number;
   descentId: string;
   completedAt: number;
-  totalScore: number;
-  maxScore: number;
+  totalDepthM: number;
+  maxDepthM: number;
   results: ScoreResult[];
 }

@@ -5,13 +5,13 @@ import { formatMMSS } from '../utils/time';
 
 interface Props {
   life: LifeRecord;
-  bestScore: number | null;
+  bestDepthM: number | null;
   cooldownEndsAt: number | null;
   now: number;
   onReincarnate: () => void;
 }
 
-export function WhaleEnding({ life, bestScore, cooldownEndsAt, now, onReincarnate }: Props) {
+export function WhaleEnding({ life, bestDepthM, cooldownEndsAt, now, onReincarnate }: Props) {
   const [copied, setCopied] = useState(false);
   const remainingMs = cooldownEndsAt !== null ? Math.max(0, cooldownEndsAt - now) : 0;
   const ready = remainingMs === 0;
@@ -36,9 +36,12 @@ export function WhaleEnding({ life, bestScore, cooldownEndsAt, now, onReincarnat
       </p>
 
       <p className="font-pixel text-3xl text-rose-400">
-        {life.totalScore} <span className="text-xs text-rose-200/60">/ {life.maxScore}</span>
+        {life.totalDepthM.toLocaleString()} m{' '}
+        <span className="text-xs text-rose-200/60">/ {life.maxDepthM.toLocaleString()} m</span>
       </p>
-      {bestScore !== null && <p className="font-pixel text-[8px] text-cyan-200/70">BEST PAST-LIFE INSIGHT: {bestScore}</p>}
+      {bestDepthM !== null && (
+        <p className="font-pixel text-[8px] text-cyan-200/70">DEEPEST DESCENT: {bestDepthM.toLocaleString()} m</p>
+      )}
 
       <ul className="w-full space-y-2 border-2 border-slate-800 bg-slate-950/80 p-4 text-left text-lg">
         {life.results.map((result) => (
@@ -47,7 +50,7 @@ export function WhaleEnding({ life, bestScore, cooldownEndsAt, now, onReincarnat
               {insightEmoji(result.insightTier)} {insightShortLabel(result.insightTier)}
             </span>
             <span className="text-slate-300">
-              {result.score}
+              {result.depthGainedM} m
               {result.repeatedPastLifeAnswer ? ' (ECHOED)' : ''}
             </span>
           </li>
@@ -77,7 +80,7 @@ export function WhaleEnding({ life, bestScore, cooldownEndsAt, now, onReincarnat
 
 function buildShareText(life: LifeRecord): string {
   const grid = life.results.map((r) => insightEmoji(r.insightTier)).join('');
-  return `Krillion Murphy #${life.incarnationNumber}: ${life.totalScore}/${life.maxScore}\n${grid}`;
+  return `Krillion Murphy #${life.incarnationNumber}: ${life.totalDepthM} m / ${life.maxDepthM} m\n${grid}`;
 }
 
 function insightEmoji(tier: InsightTier): string {

@@ -118,7 +118,7 @@ body,
   to { transform: translateX(0); opacity: 1; }
 }
 
-.anim-creature-enter { animation: creature-enter 1000ms ease-out 600ms both; }
+.anim-creature-enter { animation: creature-enter 900ms ease-out 300ms both; }
 
 /* Swim one way across the screen, then turn around and swim back. */
 @keyframes fish-swim-round-trip {

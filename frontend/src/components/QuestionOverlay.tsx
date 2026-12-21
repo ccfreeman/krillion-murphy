@@ -6,7 +6,7 @@ import type { PublicQuestion, RoundStage } from '../types/game';
 interface Props {
   question: PublicQuestion;
   creature: CreatureConfig;
-  stage: Extract<RoundStage, 'answering' | 'submitting'>;
+  stage: Extract<RoundStage, 'entering' | 'answering' | 'submitting'>;
   onSubmit: (guess: string, timedOut: boolean) => void;
 }
 
@@ -19,19 +19,33 @@ const ROUND_MS = ROUND_DURATION_SECONDS * 1000;
 export function QuestionOverlay({ question, creature, stage, onSubmit }: Props) {
   const [draft, setDraft] = useState('');
   const [showHint, setShowHint] = useState(false);
-  const [deadline] = useState(() => Date.now() + ROUND_MS);
+  // Set when the question becomes answerable, so the 20-second clock starts with the card.
+  const [deadline, setDeadline] = useState<number | null>(null);
   const [remainingMs, setRemainingMs] = useState(ROUND_MS);
 
   const firedRef = useRef(false);
   const draftRef = useRef(draft);
   const onSubmitRef = useRef(onSubmit);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // Only focus the answer box automatically on fine-pointer (mouse) devices so touch
+  // keyboards stay closed until the player taps the input.
+  useEffect(() => {
+    if (stage !== 'answering') return;
+    if (!window.matchMedia('(pointer: fine)').matches) return;
+    inputRef.current?.focus();
+  }, [stage]);
 
   useEffect(() => {
     onSubmitRef.current = onSubmit;
   });
 
   useEffect(() => {
-    if (stage !== 'answering') return;
+    if (stage === 'answering') setDeadline(Date.now() + ROUND_MS);
+  }, [stage]);
+
+  useEffect(() => {
+    if (stage !== 'answering' || deadline === null) return;
     const tick = () => {
       const left = Math.max(0, deadline - Date.now());
       setRemainingMs(left);
@@ -52,6 +66,7 @@ export function QuestionOverlay({ question, creature, stage, onSubmit }: Props) 
   };
 
   const editable = stage === 'answering';
+  const isEntering = stage === 'entering';
   const secondsLeft = Math.ceil(remainingMs / 1000);
   const percentLeft = (remainingMs / ROUND_MS) * 100;
 
@@ -62,7 +77,10 @@ export function QuestionOverlay({ question, creature, stage, onSubmit }: Props) 
           event.preventDefault();
           submit();
         }}
-        className="pixel-box flex w-full max-w-[680px] flex-col p-2.5 sm:p-4"
+        aria-hidden={isEntering}
+        className={`pixel-box flex w-full max-w-[680px] flex-col p-2.5 transition-all duration-500 ease-out sm:p-4 ${
+          isEntering ? 'pointer-events-none translate-y-3 opacity-0' : 'translate-y-0 opacity-100'
+        }`}
       >
         <div className="font-pixel flex items-center justify-between gap-3 text-[8px] tracking-wide">
           <span className="text-cyan-200/70">{creature.name}</span>
@@ -95,7 +113,7 @@ export function QuestionOverlay({ question, creature, stage, onSubmit }: Props) 
               setDraft(event.target.value);
             }}
             placeholder="type one answer..."
-            autoFocus
+            ref={inputRef}
             className="min-w-0 flex-1 border-2 border-cyan-400/70 bg-slate-950 px-2.5 py-1 text-base text-cyan-50 outline-none placeholder:text-cyan-200/35 focus:border-cyan-200 disabled:opacity-60 sm:px-3 sm:py-1.5 sm:text-xl"
           />
           <button
