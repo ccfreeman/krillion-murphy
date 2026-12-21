@@ -26,10 +26,10 @@ const MAX_LIFE_DEPTH_M = QUESTIONS.length * MAX_ROUND_DEPTH_M;
 const DEPTH_BANDS = DEPTH_TIERS.length;
 
 export function App() {
-  const now = useNow(1000);
   const viewport = useVisualViewport();
   const keyboardOpen = viewport?.keyboardOpen ?? false;
   const [store, setStore] = useState<StoredState>(loadState);
+  const now = useNow(store.nextReincarnationAt);
   const [phase, setPhase] = useState<GamePhase>('intro');
   const [roundIndex, setRoundIndex] = useState(0);
   const [stage, setStage] = useState<RoundStage>('answering');
@@ -37,6 +37,10 @@ export function App() {
   const [lastLife, setLastLife] = useState<LifeRecord | null>(null);
   // The depth the krill has actually sunk to. Only advances when the player clicks DESCEND.
   const [visualDepthM, setVisualDepthM] = useState(0);
+  // Retry state after a failed submission: the draft to restore and the overlay remount key.
+  const [failedDraft, setFailedDraft] = useState('');
+  const [overlayAttempt, setOverlayAttempt] = useState(0);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   // Vertical center of the open-water slot above the bottom card, measured relative to <main>.
   const mainRef = useRef<HTMLElement>(null);
@@ -67,16 +71,21 @@ export function App() {
   }, [stage]);
 
   // After the krill sinks, the old creature has exited: bring in the next one, or end the life.
-  useEffect(() => {
-    if (stage !== 'descending') return;
-    const id = setTimeout(() => {
+  // The handler is read through a ref so the timer depends only on `stage` and is not restarted by re-renders.
+  const advanceAfterExitRef = useRef<() => void>(() => {});
+  useLayoutEffect(() => {
+    advanceAfterExitRef.current = () => {
       if (roundIndex < LAST_INDEX) {
         setRoundIndex((index) => index + 1);
         setStage('entering');
       } else {
         finishLife();
       }
-    }, CREATURE_EXIT_MS);
+    };
+  });
+  useEffect(() => {
+    if (stage !== 'descending') return;
+    const id = setTimeout(() => advanceAfterExitRef.current(), CREATURE_EXIT_MS);
     return () => clearTimeout(id);
   }, [stage]);
 
@@ -99,6 +108,8 @@ export function App() {
 
   const startDescent = () => {
     setResults([]);
+    setFailedDraft('');
+    setSubmitError(null);
     setRoundIndex(0);
     setVisualDepthM(0);
     setStage('entering');
@@ -108,10 +119,19 @@ export function App() {
   const handleSubmit = async (guess: string, timedOut: boolean) => {
     const question = QUESTIONS[roundIndex];
     setStage('submitting');
-    const prior = store.pastAnswersByQuestion[question.id] ?? [];
-    const result = await scoreAnswer(question.id, guess, prior, timedOut);
-    setResults((previous) => [...previous, result]);
-    setStage('feedback');
+    setSubmitError(null);
+    try {
+      const prior = store.pastAnswersByQuestion[question.id] ?? [];
+      const result = await scoreAnswer(question.id, guess, prior, timedOut);
+      setResults((previous) => [...previous, result]);
+      setStage('feedback');
+    } catch {
+      // Remount the overlay with the draft restored so the player can retry.
+      setFailedDraft(guess);
+      setSubmitError('The currents scattered your words. Try again.');
+      setOverlayAttempt((count) => count + 1);
+      setStage('answering');
+    }
   };
 
   // DESCEND: the krill sinks to the new depth while the current creature exits.
@@ -233,10 +253,12 @@ export function App() {
       case 'submitting':
         return (
           <QuestionOverlay
-            key={question.id}
+            key={`${question.id}-${overlayAttempt}`}
             question={question}
             creature={creature}
             stage={stage}
+            initialDraft={failedDraft}
+            errorMessage={submitError ?? undefined}
             onSubmit={handleSubmit}
           />
         );

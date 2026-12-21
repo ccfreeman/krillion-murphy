@@ -7,6 +7,10 @@ interface Props {
   question: PublicQuestion;
   creature: CreatureConfig;
   stage: Extract<RoundStage, 'entering' | 'answering' | 'submitting'>;
+  /** Draft text to restore, e.g. after a failed submission. */
+  initialDraft?: string;
+  /** Inline message shown above the answer row, e.g. after a failed submission. */
+  errorMessage?: string;
   onSubmit: (guess: string, timedOut: boolean) => void;
 }
 
@@ -16,15 +20,15 @@ const ROUND_MS = ROUND_DURATION_SECONDS * 1000;
  * The round UI: one compact pixel panel holding the prompt, answer input, countdown dial,
  * and DIVE button. Auto-submits the draft when time runs out.
  */
-export function QuestionOverlay({ question, creature, stage, onSubmit }: Props) {
-  const [draft, setDraft] = useState('');
+export function QuestionOverlay({ question, creature, stage, initialDraft = '', errorMessage, onSubmit }: Props) {
+  const [draft, setDraft] = useState(initialDraft);
   const [showHint, setShowHint] = useState(false);
   // Set when the question becomes answerable, so the 20-second clock starts with the card.
   const [deadline, setDeadline] = useState<number | null>(null);
   const [remainingMs, setRemainingMs] = useState(ROUND_MS);
 
   const firedRef = useRef(false);
-  const draftRef = useRef(draft);
+  const draftRef = useRef(initialDraft);
   const onSubmitRef = useRef(onSubmit);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -113,6 +117,9 @@ export function QuestionOverlay({ question, creature, stage, onSubmit }: Props) 
               setDraft(event.target.value);
             }}
             placeholder="type one answer..."
+            aria-label="Your answer"
+            autoComplete="off"
+            spellCheck={false}
             ref={inputRef}
             className="min-w-0 flex-1 border-2 border-cyan-400/70 bg-slate-950 px-2.5 py-1 text-base text-cyan-50 outline-none placeholder:text-cyan-200/35 focus:border-cyan-200 disabled:opacity-60 sm:px-3 sm:py-1.5 sm:text-xl"
           />
@@ -124,6 +131,11 @@ export function QuestionOverlay({ question, creature, stage, onSubmit }: Props) 
             {stage === 'submitting' ? '...' : 'DIVE'}
           </button>
         </div>
+        {errorMessage && (
+          <p role="alert" className="mt-2 text-base text-rose-300">
+            {errorMessage}
+          </p>
+        )}
         <div className="mt-2 h-1 w-full overflow-hidden bg-slate-800">
           <div
             className="h-full w-full origin-left bg-cyan-300 transition-transform duration-100 linear will-change-transform"
