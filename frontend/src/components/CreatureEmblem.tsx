@@ -18,29 +18,136 @@ export function CreatureEmblem({ depth, className = 'h-32 w-32' }: Props) {
 function renderShape(depth: DepthTier) {
   switch (depth) {
     case 'surface':
-      // Moon jellyfish: pixel dome with tendrils.
+      // Moon jellyfish: translucent opalescent bell with glowing 4-ring clover, scalloped rim, central oral arms, and wispy trailing tendrils.
       return (
         <g>
-          <rect x="30" y="30" width="60" height="10" fill="#e6fbff" />
-          <rect x="22" y="40" width="76" height="12" fill="#cdf5ff" />
-          <rect x="26" y="52" width="68" height="8" fill="#a6e9f7" />
-          <rect x="34" y="60" width="8" height="30" fill="#a6e9f7" />
-          <rect x="50" y="60" width="8" height="40" fill="#a6e9f7" />
-          <rect x="66" y="60" width="8" height="36" fill="#a6e9f7" />
-          <rect x="80" y="60" width="8" height="28" fill="#a6e9f7" />
-          <rect x="40" y="46" width="8" height="8" fill="#0b3a4d" />
-          <rect x="66" y="46" width="8" height="8" fill="#0b3a4d" />
+          {/* Wispy hair-like fringe tendrils drifting gently with the current */}
+          <rect x="24" y="58" width="2" height="16" fill="#c4e4ff" />
+          <rect x="22" y="74" width="2" height="16" fill="#a8d5ff" />
+          <rect x="20" y="90" width="2" height="10" fill="#8cc4ff" />
+
+          <rect x="34" y="60" width="2" height="18" fill="#e0d0ff" />
+          <rect x="32" y="78" width="2" height="16" fill="#c4e4ff" />
+          <rect x="30" y="94" width="2" height="10" fill="#a8d5ff" />
+
+          <rect x="44" y="60" width="2" height="20" fill="#c4e4ff" />
+          <rect x="42" y="80" width="2" height="18" fill="#a8d5ff" />
+
+          <rect x="74" y="60" width="2" height="20" fill="#c4e4ff" />
+          <rect x="72" y="80" width="2" height="16" fill="#a8d5ff" />
+
+          <rect x="84" y="60" width="2" height="18" fill="#e0d0ff" />
+          <rect x="82" y="78" width="2" height="16" fill="#c4e4ff" />
+          <rect x="80" y="94" width="2" height="10" fill="#a8d5ff" />
+
+          <rect x="94" y="58" width="2" height="16" fill="#c4e4ff" />
+          <rect x="92" y="74" width="2" height="14" fill="#a8d5ff" />
+          <rect x="90" y="88" width="2" height="10" fill="#8cc4ff" />
+
+          {/* Two flowing ruffled central oral arms */}
+          <rect x="50" y="60" width="8" height="10" fill="#e9d5ff" />
+          <rect x="48" y="70" width="8" height="10" fill="#f5d0fe" />
+          <rect x="50" y="80" width="8" height="10" fill="#e9d5ff" />
+          <rect x="46" y="90" width="8" height="10" fill="#d8b4fe" />
+          <rect x="44" y="100" width="6" height="8" fill="#c4e4ff" />
+
+          <rect x="62" y="60" width="8" height="12" fill="#f5d0fe" />
+          <rect x="64" y="72" width="8" height="10" fill="#ffffff" />
+          <rect x="62" y="82" width="8" height="10" fill="#e9d5ff" />
+          <rect x="64" y="92" width="6" height="10" fill="#d8b4fe" />
+          <rect x="62" y="102" width="6" height="8" fill="#c4e4ff" />
+
+          {/* Smooth translucent opalescent moon-jelly bell */}
+          <rect x="42" y="16" width="36" height="4" fill="#e6f7ff" />
+          <rect x="32" y="20" width="56" height="6" fill="#d4efff" />
+          <rect x="24" y="26" width="72" height="8" fill="#c4e4ff" />
+          <rect x="20" y="34" width="80" height="12" fill="#b8d8ff" />
+          <rect x="18" y="46" width="84" height="10" fill="#c9c8ff" />
+          {/* Luminous outer bell rim & gentle scallops */}
+          <rect x="20" y="54" width="80" height="4" fill="#f5e6ff" />
+          <rect x="24" y="58" width="12" height="4" fill="#ffffff" />
+          <rect x="44" y="58" width="14" height="4" fill="#ffffff" />
+          <rect x="62" y="58" width="14" height="4" fill="#ffffff" />
+          <rect x="84" y="58" width="12" height="4" fill="#ffffff" />
+
+          {/* Subtle translucent radial ribs along lower bell */}
+          <rect x="30" y="42" width="2" height="12" fill="#e6f7ff" />
+          <rect x="40" y="44" width="2" height="10" fill="#e6f7ff" />
+          <rect x="52" y="44" width="2" height="10" fill="#e6f7ff" />
+          <rect x="66" y="44" width="2" height="10" fill="#e6f7ff" />
+          <rect x="78" y="44" width="2" height="10" fill="#e6f7ff" />
+          <rect x="88" y="42" width="2" height="12" fill="#e6f7ff" />
+
+          {/* Iconic glowing 4-ring moon jellyfish clover inside the dome */}
+          {/* Top-left & top-right rings */}
+          <rect x="42" y="26" width="12" height="6" fill="#f5c2ff" />
+          <rect x="45" y="28" width="6" height="2" fill="#b8d8ff" />
+          <rect x="66" y="26" width="12" height="6" fill="#f5c2ff" />
+          <rect x="69" y="28" width="6" height="2" fill="#b8d8ff" />
+          {/* Lower-left & lower-right rings */}
+          <rect x="36" y="34" width="14" height="8" fill="#ffffff" />
+          <rect x="39" y="36" width="8" height="4" fill="#c9c8ff" />
+          <rect x="70" y="34" width="14" height="8" fill="#ffffff" />
+          <rect x="73" y="36" width="8" height="4" fill="#c9c8ff" />
+          {/* Soft glowing crown highlight */}
+          <rect x="46" y="18" width="28" height="2" fill="#ffffff" />
         </g>
       );
     case 'twilight':
-      // Lanternfish: blocky body with a glowing lure.
+      // Lanternfish: sleek, translucent bioluminescent ice-blue fish with flowing gentle tail wave, luminous flank photophores, and glowing lantern eye.
       return (
         <g>
-          <rect x="36" y="54" width="48" height="24" fill="#5fb8ff" />
-          <rect x="84" y="50" width="14" height="32" fill="#5fb8ff" />
-          <rect x="24" y="44" width="8" height="8" fill="#fff3a0" />
-          <rect x="30" y="52" width="6" height="2" fill="#fff3a0" />
-          <rect x="50" y="60" width="6" height="6" fill="#0b2a44" />
+          {/* Smoothly connected translucent dorsal fin along the arched back */}
+          <rect x="44" y="38" width="28" height="4" fill="#3a86b7" />
+          <rect x="48" y="34" width="20" height="4" fill="#bfe9ff" />
+          <rect x="72" y="42" width="14" height="4" fill="#3a86b7" />
+
+          {/* Smoothly connected translucent ventral fin along the belly */}
+          <rect x="48" y="76" width="24" height="4" fill="#3a86b7" />
+          <rect x="52" y="80" width="16" height="4" fill="#bfe9ff" />
+
+          {/* Delicate translucent forked tail fin on the right */}
+          <rect x="96" y="42" width="10" height="4" fill="#bfe9ff" />
+          <rect x="94" y="46" width="14" height="4" fill="#5da9db" />
+          <rect x="92" y="50" width="12" height="4" fill="#3a86b7" />
+          <rect x="92" y="58" width="12" height="4" fill="#3a86b7" />
+          <rect x="94" y="62" width="14" height="4" fill="#5da9db" />
+          <rect x="96" y="66" width="10" height="4" fill="#bfe9ff" />
+
+          {/* Sleek, smoothly contoured translucent ice-blue fish body */}
+          {/* Top dorsal contour */}
+          <rect x="34" y="42" width="40" height="6" fill="#74c0f0" />
+          <rect x="24" y="46" width="58" height="6" fill="#8ad0ff" />
+          {/* Mid body & gently rising tail stalk */}
+          <rect x="16" y="52" width="80" height="8" fill="#74c0f0" />
+          <rect x="12" y="56" width="10" height="6" fill="#5da9db" />
+          <rect x="18" y="60" width="74" height="8" fill="#5da9db" />
+          {/* Smooth rounded belly contour */}
+          <rect x="26" y="68" width="52" height="6" fill="#4b8fbf" />
+          <rect x="38" y="74" width="32" height="4" fill="#3a7aa8" />
+          {/* Subtle mouth line on left snout */}
+          <rect x="12" y="62" width="12" height="2" fill="#0d2238" />
+
+          {/* Luminous inner translucent spine sheen */}
+          <rect x="34" y="50" width="44" height="4" fill="#c7f0ff" />
+          <rect x="74" y="54" width="18" height="4" fill="#c7f0ff" />
+
+          {/* Delicate glowing golden bioluminescent photophores along the flank */}
+          <rect x="36" y="62" width="4" height="4" fill="#fff3a0" />
+          <rect x="46" y="64" width="4" height="4" fill="#fff3a0" />
+          <rect x="56" y="64" width="4" height="4" fill="#fff3a0" />
+          <rect x="66" y="62" width="4" height="4" fill="#fff3a0" />
+          <rect x="76" y="60" width="4" height="4" fill="#fff3a0" />
+
+          {/* Pearlescent pectoral fin tucked behind the gill */}
+          <rect x="36" y="68" width="10" height="6" fill="#bfe9ff" />
+          <rect x="38" y="72" width="8" height="6" fill="#e8f9ff" />
+
+          {/* Expressive glowing lantern eye nestled into the head */}
+          <rect x="22" y="50" width="10" height="10" fill="#fff3a0" />
+          <rect x="24" y="52" width="6" height="6" fill="#ffffff" />
+          <rect x="24" y="53" width="4" height="4" fill="#0d2238" />
+          <rect x="27" y="52" width="2" height="2" fill="#ffffff" />
         </g>
       );
     case 'midnight':
