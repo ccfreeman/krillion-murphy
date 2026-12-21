@@ -1,4 +1,4 @@
-/** Length of one incarnation cycle. 5 minutes for POC testing; swap to daily UTC rollover later. */
+/** Length of one incarnation cycle. 5 seconds for POC testing; swap to daily UTC rollover later. */
 export const CYCLE_DURATION_MS = 5 * 1000;
 
 /** Time for a creature to swim in before its question card appears. Matches the entrance animation. */

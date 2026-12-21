@@ -4,7 +4,7 @@ import { DEPTH_TIERS } from '../types/game';
  * and WHALE_STOP is the whale's maw at the bottom.
  */
 export const WHALE_STOP = DEPTH_TIERS.length + 1;
-export const SCENE_STOPS = WHALE_STOP + 1;
+const SCENE_STOPS = WHALE_STOP + 1;
 /** Each band is one viewport tall, expressed as a share of the scrolling world container. */
 const BAND_HEIGHT = `${100 / SCENE_STOPS}%`;
 
@@ -85,7 +85,7 @@ function WaterTexture({ upperLayer }: { upperLayer: boolean }) {
 }
 
 /**
- * Three wave layers that all end at the 22% horizon. The boat sits between the mid and
+ * Two wave layers that both end at the 22% horizon. The boat sits between the back and
  * front waves so the front crest laps over its hull. Every layer bottoms out at the same
  * color as the ocean body, so there is no flat horizon line.
  */

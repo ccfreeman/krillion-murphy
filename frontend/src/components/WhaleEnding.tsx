@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import type { InsightTier, LifeRecord } from '../types/game';
-import { assertNever } from '../utils/exhaustive';
+import { useEffect, useRef, useState } from 'react';
+import { INSIGHT_META } from '../data/insight';
+import type { LifeRecord } from '../types/game';
 import { formatMMSS } from '../utils/time';
 
 interface Props {
@@ -13,14 +13,20 @@ interface Props {
 
 export function WhaleEnding({ life, bestDepthM, cooldownEndsAt, now, onReincarnate }: Props) {
   const [copied, setCopied] = useState(false);
+  const copyResetRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const remainingMs = cooldownEndsAt !== null ? Math.max(0, cooldownEndsAt - now) : 0;
   const ready = remainingMs === 0;
+
+  useEffect(() => () => {
+    if (copyResetRef.current !== null) clearTimeout(copyResetRef.current);
+  }, []);
 
   const copyShareText = async () => {
     try {
       await navigator.clipboard.writeText(buildShareText(life));
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      if (copyResetRef.current !== null) clearTimeout(copyResetRef.current);
+      copyResetRef.current = setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(false);
     }
@@ -47,7 +53,7 @@ export function WhaleEnding({ life, bestDepthM, cooldownEndsAt, now, onReincarna
         {life.results.map((result) => (
           <li key={result.questionId} className="flex justify-between gap-4">
             <span>
-              {insightEmoji(result.insightTier)} {insightShortLabel(result.insightTier)}
+              {INSIGHT_META[result.insightTier].emoji} {INSIGHT_META[result.insightTier].shortLabel}
             </span>
             <span className="text-slate-300">
               {result.depthGainedM} m
@@ -79,36 +85,6 @@ export function WhaleEnding({ life, bestDepthM, cooldownEndsAt, now, onReincarna
 }
 
 function buildShareText(life: LifeRecord): string {
-  const grid = life.results.map((r) => insightEmoji(r.insightTier)).join('');
+  const grid = life.results.map((r) => INSIGHT_META[r.insightTier].emoji).join('');
   return `Krillion Murphy #${life.incarnationNumber}: ${life.totalDepthM} m / ${life.maxDepthM} m\n${grid}`;
-}
-
-function insightEmoji(tier: InsightTier): string {
-  switch (tier) {
-    case 'still_water':
-      return '🌑';
-    case 'faint_ripple':
-      return '🌊';
-    case 'past_life_echo':
-      return '🔮';
-    case 'awakened_memory':
-      return '🪷';
-    default:
-      return assertNever(tier);
-  }
-}
-
-function insightShortLabel(tier: InsightTier): string {
-  switch (tier) {
-    case 'still_water':
-      return 'Still Water';
-    case 'faint_ripple':
-      return 'Faint Ripple';
-    case 'past_life_echo':
-      return 'Past-Life Echo';
-    case 'awakened_memory':
-      return 'Awakened Memory';
-    default:
-      return assertNever(tier);
-  }
 }
