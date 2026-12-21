@@ -124,8 +124,11 @@ export function QuestionOverlay({ question, creature, stage, onSubmit }: Props) 
             {stage === 'submitting' ? '...' : 'DIVE'}
           </button>
         </div>
-        <div className="mt-2 h-1 w-full bg-slate-800">
-          <div className="h-full bg-cyan-300 transition-[width] duration-100" style={{ width: `${percentLeft}%` }} />
+        <div className="mt-2 h-1 w-full overflow-hidden bg-slate-800">
+          <div
+            className="h-full w-full origin-left bg-cyan-300 transition-transform duration-100 linear will-change-transform"
+            style={{ transform: `scaleX(${Math.max(0, Math.min(1, percentLeft / 100))})` }}
+          />
         </div>
       </form>
     </div>

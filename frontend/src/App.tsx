@@ -175,7 +175,9 @@ export function App() {
         {activeTier && (
           <div key={activeTier} className="absolute right-[10%] top-1/2 -translate-y-1/2 sm:right-[16%]">
             <div className={stage === 'descending' ? 'anim-creature-exit' : 'anim-creature-enter'}>
-              <CreatureEmblem depth={activeTier} className="h-24 w-24 sm:h-36 sm:w-36" />
+              <div className="anim-bob">
+                <CreatureEmblem depth={activeTier} className="h-24 w-24 sm:h-36 sm:w-36" />
+              </div>
             </div>
           </div>
         )}

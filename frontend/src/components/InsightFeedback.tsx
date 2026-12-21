@@ -15,7 +15,7 @@ export function InsightFeedback({ result, creature, isFinalDepth, onDescend }: P
   return (
     <section className="pixel-box flex w-full max-w-[640px] flex-col items-center gap-4 p-4 sm:p-5 text-center">
       <div className="flex items-center gap-4">
-        <CreatureEmblem depth={creature.depth} className="h-20 w-20" />
+        <CreatureEmblem depth={creature.depth} className="h-20 w-20" animate={false} />
         <div className="text-left">
           <p className="font-pixel text-[8px] tracking-wide text-cyan-200/70">{creature.name.toUpperCase()}</p>
           <p className="font-pixel mt-2 text-sm text-rose-400">+{result.depthGainedM.toLocaleString()} m</p>

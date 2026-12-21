@@ -148,6 +148,26 @@ body,
 .anim-fish-round-trip { animation: fish-swim-round-trip linear infinite; }
 .anim-fish-one-way { animation: fish-swim-one-way linear infinite; }
 
+/* Slow, subtle idle motions for the creatures. Amplitudes are deliberately small. */
+@keyframes krill-leg {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(6deg); }
+}
+
+@keyframes jelly-sway {
+  0%, 100% { transform: translateX(-2.5px); }
+  50% { transform: translateX(2.5px); }
+}
+
+@keyframes angler-lure {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(6deg); }
+}
+
+.anim-krill-leg { animation: krill-leg 2.8s ease-in-out infinite; }
+.anim-jelly-sway { animation: jelly-sway 5.5s ease-in-out infinite; }
+.anim-angler-lure { animation: angler-lure 4.5s ease-in-out infinite; }
+
 /* The single continuous ocean world. Camera moves by translating this element. */
 .ocean-world {
   transition: transform 1100ms ease-in-out;
