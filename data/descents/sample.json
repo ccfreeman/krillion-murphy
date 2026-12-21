@@ -1,0 +1,60 @@
+{
+  "descentId": "2026-12-20-poc",
+  "questions": [
+    {
+      "id": "q1",
+      "depth": "surface",
+      "difficulty": "surface",
+      "creature": "moon-jelly",
+      "prompt": "Where were you born?",
+      "canonicalAnswer": "Cork",
+      "aliases": ["cork city", "county cork", "douglas"],
+      "anchors": ["ireland", "irish", "cork", "munster", "douglas"],
+      "hint": "Southern Ireland."
+    },
+    {
+      "id": "q2",
+      "depth": "twilight",
+      "difficulty": "twilight",
+      "creature": "lanternfish",
+      "prompt": "What 2002 zombie film made you famous?",
+      "canonicalAnswer": "28 Days Later",
+      "aliases": ["twenty eight days later", "28 days later"],
+      "anchors": ["danny boyle", "zombie", "zombies", "infected", "london", "jim"],
+      "hint": "Count the days."
+    },
+    {
+      "id": "q3",
+      "depth": "midnight",
+      "difficulty": "midnight",
+      "creature": "nautilus",
+      "prompt": "Who did you play in Peaky Blinders?",
+      "canonicalAnswer": "Tommy Shelby",
+      "aliases": ["tommy", "thomas shelby", "shelby"],
+      "anchors": ["peaky blinders", "birmingham", "shelby", "gang", "flat cap", "arthur"],
+      "hint": "Leader of the Shelby family."
+    },
+    {
+      "id": "q4",
+      "depth": "abyss",
+      "difficulty": "abyss",
+      "creature": "giant-oarfish",
+      "prompt": "You won an Oscar portraying this physicist.",
+      "canonicalAnswer": "J. Robert Oppenheimer",
+      "aliases": ["robert oppenheimer", "oppenheimer", "j robert oppenheimer"],
+      "anchors": ["nolan", "atomic bomb", "los alamos", "manhattan project", "physicist", "destroyer of worlds"],
+      "hint": "Directed by Christopher Nolan."
+    },
+    {
+      "id": "q5",
+      "depth": "trench",
+      "difficulty": "trench",
+      "creature": "anglerfish",
+      "prompt": "You played Bill Furlong, a coal merchant. What was the film?",
+      "canonicalAnswer": "Small Things Like These",
+      "aliases": ["small things like these film"],
+      "anchors": ["claire keegan", "bill furlong", "coal", "convent", "new ross", "ireland"],
+      "hint": "Based on a Claire Keegan novella."
+    }
+  ]
+}
