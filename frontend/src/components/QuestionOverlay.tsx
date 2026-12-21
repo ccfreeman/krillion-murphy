@@ -58,8 +58,8 @@ export function QuestionOverlay({ question, creature, promptNumber, totalPrompts
   const percentLeft = (remainingMs / ROUND_MS) * 100;
 
   return (
-    <>
-      <section className="pixel-box absolute left-1/2 top-[16vh] z-10 w-[min(92vw,640px)] -translate-x-1/2 p-5">
+    <div className="absolute inset-0 z-10 flex flex-col items-center justify-end gap-3 px-3 pb-3 pt-[37dvh] sm:block sm:p-0">
+      <section className="pixel-box w-full sm:absolute sm:left-1/2 sm:top-[16vh] sm:z-10 sm:w-[min(92vw,640px)] sm:-translate-x-1/2 p-3.5 sm:p-5">
         <div className="font-pixel flex items-center justify-between text-[8px] tracking-wide text-rose-300">
           <span>
             PROMPT {promptNumber} OF {totalPrompts}
@@ -67,7 +67,7 @@ export function QuestionOverlay({ question, creature, promptNumber, totalPrompts
           <span className="text-cyan-200/70">{creature.name}</span>
         </div>
         <p className="mt-2 text-lg italic text-white/70">{creature.greeting}</p>
-        <p className="mt-4 text-2xl leading-snug text-slate-100 sm:text-3xl">{question.prompt}</p>
+        <p className="mt-3 text-xl leading-snug text-slate-100 sm:mt-4 sm:text-3xl">{question.prompt}</p>
         <button
           type="button"
           onClick={() => setShowHint((v) => !v)}
@@ -82,11 +82,11 @@ export function QuestionOverlay({ question, creature, promptNumber, totalPrompts
           event.preventDefault();
           submit();
         }}
-        className="pixel-box absolute bottom-0 left-0 right-0 z-10 mx-auto mb-4 flex w-[min(96vw,820px)] flex-col gap-2 p-3"
+        className="pixel-box flex w-full max-w-[820px] flex-col gap-2 p-3 sm:absolute sm:bottom-0 sm:left-0 sm:right-0 sm:z-10 sm:mx-auto sm:mb-4 sm:w-[min(96vw,820px)] sm:max-w-none"
       >
         <div className="flex items-center gap-3">
           <div
-            className={`font-pixel flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-4 bg-slate-950 text-sm ${
+            className={`font-pixel flex h-11 w-11 shrink-0 sm:h-14 sm:w-14 items-center justify-center rounded-full border-4 bg-slate-950 text-sm ${
               secondsLeft <= 5 ? 'border-rose-400 text-rose-300' : 'border-cyan-300 text-cyan-300'
             } shadow-[0_0_14px_rgba(103,232,249,0.6)]`}
             aria-label={`${secondsLeft} seconds remaining`}
@@ -103,12 +103,12 @@ export function QuestionOverlay({ question, creature, promptNumber, totalPrompts
             }}
             placeholder="type one answer..."
             autoFocus
-            className="min-w-0 flex-1 border-2 border-cyan-400/70 bg-slate-950 px-4 py-2 text-2xl text-cyan-50 outline-none placeholder:text-cyan-200/35 focus:border-cyan-200 disabled:opacity-60"
+            className="min-w-0 flex-1 border-2 border-cyan-400/70 bg-slate-950 px-3 py-2 text-xl sm:px-4 sm:text-2xl text-cyan-50 outline-none placeholder:text-cyan-200/35 focus:border-cyan-200 disabled:opacity-60"
           />
           <button
             type="submit"
             disabled={!editable || !draft.trim()}
-            className="font-pixel shrink-0 border-4 border-rose-300 bg-rose-500 px-5 py-3 text-xs tracking-wider text-slate-950 transition hover:bg-rose-400 disabled:opacity-40"
+            className="font-pixel shrink-0 border-4 border-rose-300 bg-rose-500 px-3.5 py-2.5 sm:px-5 sm:py-3 text-xs tracking-wider text-slate-950 transition hover:bg-rose-400 disabled:opacity-40"
           >
             {stage === 'submitting' ? '...' : 'DIVE'}
           </button>
@@ -117,6 +117,6 @@ export function QuestionOverlay({ question, creature, promptNumber, totalPrompts
           <div className="h-full bg-cyan-300 transition-[width] duration-100" style={{ width: `${percentLeft}%` }} />
         </div>
       </form>
-    </>
+    </div>
   );
 }

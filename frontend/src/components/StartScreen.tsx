@@ -13,7 +13,7 @@ export function StartScreen({ incarnationNumber, bestScore, cooldownEndsAt, now,
   const waiting = remainingMs > 0;
 
   return (
-    <section className="pixel-box flex w-[min(92vw,520px)] flex-col items-center gap-5 p-8 text-center">
+    <section className="pixel-box flex w-[min(92vw,520px)] flex-col items-center gap-4 p-5 sm:gap-5 sm:p-8 text-center">
       <p className="font-pixel text-[9px] tracking-[0.2em] text-cyan-200/70">INCARNATION #{incarnationNumber}</p>
       <h1 className="font-pixel text-xl leading-relaxed text-slate-100 md:text-2xl">KRILLION MURPHY</h1>
       <p className="text-xl leading-relaxed text-white/75">

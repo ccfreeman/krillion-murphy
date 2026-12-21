@@ -24,13 +24,13 @@ export function OceanHud({ stop, promptNumber, totalPrompts, score, maxScore }: 
   const depthLabel = depthLabelForStop(stop);
 
   return (
-    <header className="pointer-events-none absolute left-0 right-0 top-0 z-20 flex items-start justify-between gap-4 p-4">
-      <div className="pixel-box px-4 py-2 text-center">
+    <header className="pointer-events-none absolute left-0 right-0 top-0 z-20 flex items-start justify-between gap-2 p-2 sm:gap-4 sm:p-4">
+      <div className="pixel-box px-2 py-1.5 text-center sm:px-4 sm:py-2">
         <p className="font-pixel text-[8px] tracking-wide text-cyan-200/70">DEPTH</p>
         <p className="font-pixel mt-1 text-xs text-cyan-300">{depthLabel}</p>
       </div>
 
-      <div className="pixel-box px-4 py-2 text-center">
+      <div className="pixel-box px-2 py-1.5 text-center sm:px-4 sm:py-2">
         <div className="flex justify-center gap-1.5">
           {Array.from({ length: totalPrompts }, (_, i) => (
             <span
@@ -42,11 +42,22 @@ export function OceanHud({ stop, promptNumber, totalPrompts, score, maxScore }: 
           ))}
         </div>
         <p className="font-pixel mt-1 text-[8px] tracking-wide text-rose-300/80">
-          {promptNumber > 0 ? `PROMPT ${promptNumber} OF ${totalPrompts}` : 'SURFACE'}
+          {promptNumber > 0 ? (
+            <>
+              <span className="sm:hidden">
+                {promptNumber}/{totalPrompts}
+              </span>
+              <span className="hidden sm:inline">
+                PROMPT {promptNumber} OF {totalPrompts}
+              </span>
+            </>
+          ) : (
+            'SURFACE'
+          )}
         </p>
       </div>
 
-      <div className="pixel-box px-4 py-2 text-center">
+      <div className="pixel-box px-2 py-1.5 text-center sm:px-4 sm:py-2">
         <p className="font-pixel text-[8px] tracking-wide text-rose-200/70">SCORE</p>
         <p className="font-pixel mt-1 text-xs text-rose-400">
           {score}

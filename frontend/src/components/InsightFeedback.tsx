@@ -13,7 +13,7 @@ interface Props {
 
 export function InsightFeedback({ result, creature, isFinalDepth, onDescend }: Props) {
   return (
-    <section className="pixel-box flex w-[min(92vw,540px)] flex-col items-center gap-4 p-6 text-center">
+    <section className="pixel-box flex w-[min(92vw,540px)] flex-col items-center gap-4 p-4 sm:p-6 text-center">
       <div className="flex items-center gap-4">
         <CreatureEmblem depth={creature.depth} className="h-20 w-20" />
         <div className="text-left">
