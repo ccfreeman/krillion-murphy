@@ -105,7 +105,7 @@ export function App() {
     switch (phase) {
       case 'intro':
         return (
-          <div className="absolute inset-0 z-10 flex items-end justify-center px-3 pb-5 pt-16 sm:items-center sm:p-0">
+          <div className="absolute inset-0 z-10 flex items-end justify-center px-3 pb-5 pt-16 sm:px-6 sm:pb-8">
             <StartScreen
               incarnationNumber={incarnationNumber}
               bestScore={bestScore}
@@ -120,7 +120,7 @@ export function App() {
       case 'eaten':
         if (!lastLife) return null;
         return (
-          <div className="absolute inset-0 z-10 flex items-end justify-center px-3 pb-5 pt-16 sm:items-center sm:p-0">
+          <div className="absolute inset-0 z-10 flex items-end justify-center px-3 pb-5 pt-16 sm:px-6 sm:pb-8">
             <WhaleEnding
               life={lastLife}
               bestScore={bestScore}
@@ -146,8 +146,6 @@ export function App() {
             key={question.id}
             question={question}
             creature={creature}
-            promptNumber={roundIndex + 1}
-            totalPrompts={QUESTIONS.length}
             stage={stage}
             onSubmit={handleSubmit}
           />
@@ -155,7 +153,7 @@ export function App() {
       case 'feedback': {
         const result = results[results.length - 1];
         return (
-          <div className="absolute inset-0 z-10 flex items-end justify-center px-3 pb-5 pt-16 sm:items-center sm:p-0">
+          <div className="absolute inset-0 z-10 flex items-end justify-center px-3 pb-5 pt-16 sm:px-6 sm:pb-8">
             <InsightFeedback
               result={result}
               creature={creature}
