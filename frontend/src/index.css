@@ -112,6 +112,14 @@ body,
 .anim-drift { animation: drift 9s ease-in-out infinite; }
 .anim-rise { animation: rise 5s linear infinite; }
 
+/* A creature glides in from the right when the player reaches its depth. */
+@keyframes creature-enter {
+  from { transform: translateX(60vw); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.anim-creature-enter { animation: creature-enter 1000ms ease-out 600ms both; }
+
 /* Swim one way across the screen, then turn around and swim back. */
 @keyframes fish-swim-round-trip {
   0% { transform: translateX(-12vw) scaleX(1); }

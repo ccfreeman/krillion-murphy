@@ -1,6 +1,4 @@
-import { DEPTH_TIERS, type DepthTier } from '../types/game';
-import { CreatureEmblem } from './CreatureEmblem';
-
+import { DEPTH_TIERS } from '../types/game';
 /**
  * Camera stops: 0 is the sunlit surface intro (no creature), 1..5 are the creature depths,
  * and WHALE_STOP is the whale's maw at the bottom.
@@ -26,7 +24,7 @@ export function OceanBackdrop({ stop }: Props) {
     >
       <SurfaceIntroBand />
       {DEPTH_TIERS.map((tier, index) => (
-        <OceanBand key={tier} index={index} creatureDepth={tier} isActive={stop === index + 1} />
+        <OceanBand key={tier} index={index} />
       ))}
       <WhaleBand />
     </div>
@@ -55,26 +53,12 @@ function SurfaceIntroBand() {
   );
 }
 
-interface OceanBandProps {
-  index: number;
-  creatureDepth: DepthTier;
-  isActive: boolean;
-}
-
-/** Stops 1-5: a creature depth. The creature swims in from the right when the camera arrives. */
-function OceanBand({ index, creatureDepth, isActive }: OceanBandProps) {
+/** Stops 1-5: a creature depth band. Creatures themselves are drawn in the stage row of the app. */
+function OceanBand({ index }: { index: number }) {
   return (
     <section className="relative w-full overflow-hidden" style={{ height: BAND_HEIGHT, background: TIER_GRADIENTS[index] }}>
       <WaterTexture upperLayer={index === 0} />
       <DeepDetails />
-      <div
-        className={`absolute right-[10%] top-[38%] -translate-y-1/2 transition-all duration-1000 ease-out sm:right-[16%] ${
-          isActive ? 'translate-x-0 opacity-100' : 'translate-x-[60vw] opacity-0'
-        }`}
-        style={{ transitionDelay: isActive ? '600ms' : '0ms' }}
-      >
-        <CreatureEmblem depth={creatureDepth} className="h-24 w-24 sm:h-36 sm:w-36" />
-      </div>
     </section>
   );
 }
