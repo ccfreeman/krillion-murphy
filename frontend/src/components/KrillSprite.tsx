@@ -64,17 +64,25 @@ export function KrillSprite() {
           <rect x="8" y="34" width="4" height="4" fill="#ff4d6d" />
 
           {/* 4 neat curved legs tucked under the arch */}
-          <rect x="44" y="26" width="2" height="2" fill="#c9184a" />
-          <rect x="46" y="28" width="2" height="4" fill="#ff4d6d" />
+          <g className="anim-krill-leg" style={{ transformOrigin: '45px 26px', animationDelay: '0s' }}>
+            <rect x="44" y="26" width="2" height="2" fill="#c9184a" />
+            <rect x="46" y="28" width="2" height="4" fill="#ff4d6d" />
+          </g>
 
-          <rect x="38" y="26" width="2" height="4" fill="#c9184a" />
-          <rect x="40" y="30" width="2" height="4" fill="#ff2e55" />
+          <g className="anim-krill-leg" style={{ transformOrigin: '39px 26px', animationDelay: '0.35s' }}>
+            <rect x="38" y="26" width="2" height="4" fill="#c9184a" />
+            <rect x="40" y="30" width="2" height="4" fill="#ff2e55" />
+          </g>
 
-          <rect x="32" y="22" width="2" height="4" fill="#c9184a" />
-          <rect x="34" y="26" width="2" height="4" fill="#ff2e55" />
+          <g className="anim-krill-leg" style={{ transformOrigin: '33px 22px', animationDelay: '0.7s' }}>
+            <rect x="32" y="22" width="2" height="4" fill="#c9184a" />
+            <rect x="34" y="26" width="2" height="4" fill="#ff2e55" />
+          </g>
 
-          <rect x="26" y="22" width="2" height="4" fill="#c9184a" />
-          <rect x="28" y="26" width="2" height="4" fill="#ff2e55" />
+          <g className="anim-krill-leg" style={{ transformOrigin: '27px 22px', animationDelay: '1.05s' }}>
+            <rect x="26" y="22" width="2" height="4" fill="#c9184a" />
+            <rect x="28" y="26" width="2" height="4" fill="#ff2e55" />
+          </g>
         </svg>
         <span className="anim-rise absolute left-2 top-0 h-1.5 w-1.5 rounded-full border border-cyan-100/70" />
         <span className="anim-rise absolute left-6 top-1 h-1 w-1 rounded-full border border-cyan-100/70 [animation-delay:1.7s]" />

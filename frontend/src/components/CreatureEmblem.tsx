@@ -4,18 +4,23 @@ import { assertNever } from '../utils/exhaustive';
 interface Props {
   depth: DepthTier;
   className?: string;
+  /** Idle motion (jellyfish sway, anglerfish lure). The glow always applies. */
+  animate?: boolean;
 }
 
 /** Crisp pixel-style creature silhouette. Scales cleanly because edges are not anti-aliased. */
-export function CreatureEmblem({ depth, className = 'h-32 w-32' }: Props) {
+export function CreatureEmblem({ depth, className = 'h-32 w-32', animate = true }: Props) {
   return (
     <svg viewBox="0 0 120 120" className={`${className} anim-glow`} shapeRendering="crispEdges" aria-hidden="true">
-      {renderShape(depth)}
+      {renderShape(depth, animate)}
     </svg>
   );
 }
 
-function renderShape(depth: DepthTier) {
+function renderShape(depth: DepthTier, animate: boolean) {
+  const swayClass = animate ? 'anim-jelly-sway' : undefined;
+  const lureClass = animate ? 'anim-angler-lure' : undefined;
+
   switch (depth) {
     case 'surface':
       // Moon / Crystal jellyfish: clear glass dome, luminous ribbed saucer collar, ivory rim, and sweeping curtain of fine tendrils drifting down-left.
@@ -57,33 +62,36 @@ function renderShape(depth: DepthTier) {
           <rect x="38" y="70" width="26" height="20" fill="#cfeaff" fillOpacity="0.14" />
 
           {/* Sweeping curtain of ultra-fine silver-white tendrils drifting down-left */}
-          <rect x="24" y="50" width="2" height="14" fill="#ffffff" fillOpacity="0.8" />
-          <rect x="20" y="64" width="2" height="14" fill="#d8eeff" fillOpacity="0.55" />
-          <rect x="14" y="78" width="2" height="14" fill="#cfeaff" fillOpacity="0.3" />
+          {/* Tendrils move as three horizontal tiers; each lower tier trails the one above it. */}
+          <g className={swayClass} style={{ animationDelay: '0s' }}>
+            <rect x="24" y="50" width="2" height="14" fill="#ffffff" fillOpacity="0.8" />
+            <rect x="34" y="52" width="2" height="16" fill="#ffffff" fillOpacity="0.85" />
+            <rect x="46" y="52" width="2" height="18" fill="#ffffff" fillOpacity="0.85" />
+            <rect x="58" y="52" width="2" height="20" fill="#ffffff" fillOpacity="0.9" />
+            <rect x="70" y="52" width="2" height="18" fill="#ffffff" fillOpacity="0.85" />
+            <rect x="82" y="52" width="2" height="16" fill="#ffffff" fillOpacity="0.8" />
+            <rect x="92" y="50" width="2" height="14" fill="#ffffff" fillOpacity="0.75" />
+          </g>
 
-          <rect x="34" y="52" width="2" height="16" fill="#ffffff" fillOpacity="0.85" />
-          <rect x="30" y="68" width="2" height="16" fill="#d8eeff" fillOpacity="0.6" />
-          <rect x="24" y="84" width="2" height="16" fill="#cfeaff" fillOpacity="0.35" />
+          <g className={swayClass} style={{ animationDelay: '-0.6s' }}>
+            <rect x="20" y="64" width="2" height="14" fill="#d8eeff" fillOpacity="0.55" />
+            <rect x="30" y="68" width="2" height="16" fill="#d8eeff" fillOpacity="0.6" />
+            <rect x="42" y="70" width="2" height="18" fill="#d8eeff" fillOpacity="0.6" />
+            <rect x="54" y="72" width="2" height="18" fill="#d8eeff" fillOpacity="0.6" />
+            <rect x="66" y="70" width="2" height="18" fill="#d8eeff" fillOpacity="0.6" />
+            <rect x="78" y="68" width="2" height="16" fill="#d8eeff" fillOpacity="0.55" />
+            <rect x="88" y="64" width="2" height="14" fill="#d8eeff" fillOpacity="0.5" />
+          </g>
 
-          <rect x="46" y="52" width="2" height="18" fill="#ffffff" fillOpacity="0.85" />
-          <rect x="42" y="70" width="2" height="18" fill="#d8eeff" fillOpacity="0.6" />
-          <rect x="36" y="88" width="2" height="18" fill="#cfeaff" fillOpacity="0.35" />
-
-          <rect x="58" y="52" width="2" height="20" fill="#ffffff" fillOpacity="0.9" />
-          <rect x="54" y="72" width="2" height="18" fill="#d8eeff" fillOpacity="0.6" />
-          <rect x="48" y="90" width="2" height="18" fill="#cfeaff" fillOpacity="0.35" />
-
-          <rect x="70" y="52" width="2" height="18" fill="#ffffff" fillOpacity="0.85" />
-          <rect x="66" y="70" width="2" height="18" fill="#d8eeff" fillOpacity="0.6" />
-          <rect x="60" y="88" width="2" height="16" fill="#cfeaff" fillOpacity="0.3" />
-
-          <rect x="82" y="52" width="2" height="16" fill="#ffffff" fillOpacity="0.8" />
-          <rect x="78" y="68" width="2" height="16" fill="#d8eeff" fillOpacity="0.55" />
-          <rect x="72" y="84" width="2" height="14" fill="#cfeaff" fillOpacity="0.3" />
-
-          <rect x="92" y="50" width="2" height="14" fill="#ffffff" fillOpacity="0.75" />
-          <rect x="88" y="64" width="2" height="14" fill="#d8eeff" fillOpacity="0.5" />
-          <rect x="82" y="78" width="2" height="12" fill="#cfeaff" fillOpacity="0.25" />
+          <g className={swayClass} style={{ animationDelay: '-1.2s' }}>
+            <rect x="14" y="78" width="2" height="14" fill="#cfeaff" fillOpacity="0.3" />
+            <rect x="24" y="84" width="2" height="16" fill="#cfeaff" fillOpacity="0.35" />
+            <rect x="36" y="88" width="2" height="18" fill="#cfeaff" fillOpacity="0.35" />
+            <rect x="48" y="90" width="2" height="18" fill="#cfeaff" fillOpacity="0.35" />
+            <rect x="60" y="88" width="2" height="16" fill="#cfeaff" fillOpacity="0.3" />
+            <rect x="72" y="84" width="2" height="14" fill="#cfeaff" fillOpacity="0.3" />
+            <rect x="82" y="78" width="2" height="12" fill="#cfeaff" fillOpacity="0.25" />
+          </g>
 
           {/* Tiny golden-white bioluminescent flecks drifting in the tendrils */}
           <rect x="38" y="66" width="2" height="2" fill="#fff6cc" />
@@ -273,11 +281,15 @@ function renderShape(depth: DepthTier) {
       return (
         <g>
           {/* Thin forward-angled lure stalk and glowing bulb */}
-          <rect x="30" y="24" width="3" height="6" fill="#c8dce8" />
-          <rect x="33" y="20" width="3" height="5" fill="#c8dce8" />
-          <rect x="36" y="16" width="4" height="5" fill="#c8dce8" />
-          <rect x="39" y="9" width="9" height="9" fill="#99ffff" />
-          <rect x="41" y="11" width="5" height="5" fill="#ffffff" />
+          <g className={lureClass} style={{ transformOrigin: '31px 30px' }}>
+            <rect x="28" y="25" width="2" height="5" fill="#c8dce8" />
+            <rect x="26" y="20" width="2" height="5" fill="#c8dce8" />
+            <rect x="23" y="16" width="3" height="4" fill="#c8dce8" />
+            <rect x="18" y="14" width="5" height="2" fill="#c8dce8" />
+            <rect x="13" y="16" width="5" height="2" fill="#c8dce8" />
+            <rect x="8" y="19" width="5" height="7" fill="#99ffff" />
+            <rect x="10" y="21" width="3" height="3" fill="#ffffff" />
+          </g>
 
           {/* Translucent dorsal fin and rayed fan tail */}
           <rect x="78" y="48" width="12" height="4" fill="#b8cedc" />
