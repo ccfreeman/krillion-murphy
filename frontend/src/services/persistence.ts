@@ -23,10 +23,45 @@ export function loadState(): StoredState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_STATE;
-    return { ...DEFAULT_STATE, ...(JSON.parse(raw) as Partial<StoredState>) };
+    return sanitizeState(JSON.parse(raw));
   } catch {
     return DEFAULT_STATE;
   }
+}
+
+/** Keeps only well-typed fields so corrupted or hand-edited storage cannot crash the app. */
+function sanitizeState(value: unknown): StoredState {
+  if (!isRecord(value)) return DEFAULT_STATE;
+  return {
+    incarnationCount:
+      isFiniteNumber(value.incarnationCount) && value.incarnationCount >= 0
+        ? Math.floor(value.incarnationCount)
+        : DEFAULT_STATE.incarnationCount,
+    nextReincarnationAt: isFiniteNumber(value.nextReincarnationAt) ? value.nextReincarnationAt : null,
+    bestDepthByDescent: pickRecord(value.bestDepthByDescent, isFiniteNumber),
+    pastAnswersByQuestion: pickRecord(value.pastAnswersByQuestion, isStringArray),
+  };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value);
+}
+
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === 'string');
+}
+
+function pickRecord<T>(value: unknown, isValue: (entry: unknown) => entry is T): Record<string, T> {
+  if (!isRecord(value)) return {};
+  const picked: Record<string, T> = {};
+  for (const [key, entry] of Object.entries(value)) {
+    if (isValue(entry)) picked[key] = entry;
+  }
+  return picked;
 }
 
 export function saveState(state: StoredState): void {

@@ -1,5 +1,18 @@
-/** Length of one incarnation cycle. 5 seconds for POC testing; swap to daily UTC rollover later. */
-export const CYCLE_DURATION_MS = 5 * 1000;
+const DEFAULT_CYCLE_DURATION_MS = 5 * 1000;
+
+/**
+ * Length of one incarnation cycle in ms. Override per environment with VITE_CYCLE_DURATION_MS.
+ * Defaults to 5 seconds for POC testing; swap to daily UTC rollover later.
+ */
+export const CYCLE_DURATION_MS = parsePositiveNumber(
+  import.meta.env.VITE_CYCLE_DURATION_MS,
+  DEFAULT_CYCLE_DURATION_MS,
+);
+
+function parsePositiveNumber(raw: string | undefined, fallback: number): number {
+  const parsed = Number(raw);
+  return raw && Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+}
 
 /** Time for a creature to swim in before its question card appears. Matches the entrance animation. */
 export const CREATURE_ENTRANCE_MS = 1200;

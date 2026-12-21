@@ -215,8 +215,22 @@ body,
 .anim-whale-veil { animation: whale-veil 9.5s linear forwards; }
 .anim-krill-engulf { animation: krill-engulf 9.5s ease-in forwards; }
 
-/* Reduced motion: no growing whale or engulfing; just a gentle fade to black. */
+/* Reduced motion: stop ambient drift and idle loops; the whale becomes a gentle fade to black. */
 @media (prefers-reduced-motion: reduce) {
+  .anim-bob,
+  .anim-drift,
+  .anim-rise,
+  .anim-glow,
+  .anim-cloud,
+  .anim-boat-float,
+  .anim-caustic,
+  .anim-wave-slow,
+  .anim-wave-slower,
+  .anim-fish-round-trip,
+  .anim-fish-one-way,
+  .anim-krill-leg,
+  .anim-jelly-sway,
+  .anim-angler-lure { animation: none; }
   .anim-whale-approach { animation: none; opacity: 0; will-change: auto; }
   .anim-whale-sway { animation: none; }
   .anim-whale-veil { animation: whale-veil 2.5s linear forwards; }
