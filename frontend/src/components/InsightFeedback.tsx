@@ -7,11 +7,10 @@ import { CreatureEmblem } from './CreatureEmblem';
 interface Props {
   result: ScoreResult;
   creature: CreatureConfig;
-  isFinalDepth: boolean;
   onDescend: () => void;
 }
 
-export function InsightFeedback({ result, creature, isFinalDepth, onDescend }: Props) {
+export function InsightFeedback({ result, creature, onDescend }: Props) {
   return (
     <section className="pixel-box flex w-full max-w-[640px] flex-col items-center gap-4 p-4 sm:p-5 text-center">
       <div className="flex items-center gap-4">
@@ -30,7 +29,7 @@ export function InsightFeedback({ result, creature, isFinalDepth, onDescend }: P
         onClick={onDescend}
         className="font-pixel border-4 border-rose-300 bg-rose-500 px-6 py-4 text-xs tracking-wider text-slate-950 transition hover:bg-rose-400"
       >
-        {isFinalDepth ? 'MEET THE WHALE' : 'DESCEND'}
+        DESCEND
       </button>
     </section>
   );

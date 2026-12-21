@@ -5,6 +5,7 @@ import { OceanBackdrop, WHALE_STOP } from './components/OceanBackdrop';
 import { OceanHud } from './components/OceanHud';
 import { QuestionOverlay } from './components/QuestionOverlay';
 import { StartScreen } from './components/StartScreen';
+import { WhaleApproach } from './components/WhaleApproach';
 import { WhaleEnding } from './components/WhaleEnding';
 import { CREATURE_ENTRANCE_MS, CREATURE_EXIT_MS, MAX_ROUND_DEPTH_M } from './config/game';
 import { CREATURES } from './data/creatures';
@@ -149,6 +150,7 @@ export function App() {
       style={viewport ? { top: viewport.offsetTop, height: viewport.height } : { height: '100dvh' }}
     >
       <OceanBackdrop stop={cameraStop} />
+      {phase === 'eaten' && <WhaleApproach centerY={stageCenterY} />}
       <div className="relative z-10 flex h-full flex-col">
         <OceanHud
           depthM={visualDepthM}
@@ -171,7 +173,7 @@ export function App() {
         className="pointer-events-none absolute inset-x-0 z-10 h-0 transition-[top] duration-500 ease-in-out"
         style={{ top: stageCenterY ?? '50%' }}
       >
-        <KrillSprite />
+        <KrillSprite engulfed={phase === 'eaten'} />
         {activeTier && (
           <div key={activeTier} className="absolute right-[10%] top-1/2 -translate-y-1/2 sm:right-[16%]">
             <div className={stage === 'descending' ? 'anim-creature-exit' : 'anim-creature-enter'}>
@@ -245,7 +247,6 @@ export function App() {
             <InsightFeedback
               result={result}
               creature={creature}
-              isFinalDepth={roundIndex === LAST_INDEX}
               onDescend={handleDescend}
             />
           </div>
