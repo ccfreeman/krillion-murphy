@@ -178,12 +178,15 @@ body,
  * 0-1.1s quiet water, 1.1-4.3s whale emerges behind Krillion, 4.3-7.6s it closes in,
  * 7.6-9.5s the maw fills the screen and the veil fades to black behind the score card.
  */
-@keyframes whale-approach {
-  0% { transform: scale(0.03); opacity: 0; }
-  12% { transform: scale(0.05); opacity: 0.35; }
-  45% { transform: scale(0.4); opacity: 0.8; }
-  80% { transform: scale(2.6); opacity: 1; }
-  100% { transform: scale(7); opacity: 1; }
+/* One continuous scale curve: no per-segment easing restarts, so the zoom never lurches. */
+@keyframes whale-scale {
+  from { transform: scale(0.03); }
+  to { transform: scale(5.2); }
+}
+
+@keyframes whale-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes whale-sway {
@@ -203,14 +206,24 @@ body,
   100% { scale: 0.05; opacity: 0; }
 }
 
-.anim-whale-approach { animation: whale-approach 9.5s ease-in forwards; }
-.anim-whale-sway { animation: whale-sway 3.2s ease-in-out infinite; }
+.anim-whale-approach {
+  animation:
+    whale-scale 9.5s cubic-bezier(0.55, 0.02, 0.88, 0.25) forwards,
+    whale-fade 4s ease-out forwards;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+.anim-whale-sway {
+  animation: whale-sway 3.2s ease-in-out infinite;
+  will-change: transform;
+  backface-visibility: hidden;
+}
 .anim-whale-veil { animation: whale-veil 9.5s linear forwards; }
 .anim-krill-engulf { animation: krill-engulf 9.5s ease-in forwards; }
 
 /* Reduced motion: no growing whale or engulfing; just a gentle fade to black. */
 @media (prefers-reduced-motion: reduce) {
-  .anim-whale-approach { animation: none; opacity: 0; }
+  .anim-whale-approach { animation: none; opacity: 0; will-change: auto; }
   .anim-whale-sway { animation: none; }
   .anim-whale-veil { animation: whale-veil 2.5s linear forwards; }
   .anim-krill-engulf { animation: krill-fade 2.5s linear forwards; }
