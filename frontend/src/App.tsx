@@ -27,6 +27,7 @@ const DEPTH_BANDS = DEPTH_TIERS.length;
 export function App() {
   const now = useNow(1000);
   const viewport = useVisualViewport();
+  const keyboardOpen = viewport?.keyboardOpen ?? false;
   const [store, setStore] = useState<StoredState>(loadState);
   const [phase, setPhase] = useState<GamePhase>('intro');
   const [roundIndex, setRoundIndex] = useState(0);
@@ -144,7 +145,7 @@ export function App() {
   return (
     <main
       ref={mainRef}
-      className="scanlines fixed inset-0 overflow-hidden text-slate-100"
+      className="scanlines fixed inset-0 overflow-hidden overscroll-none text-slate-100"
       style={viewport ? { top: viewport.offsetTop, height: viewport.height } : { height: '100dvh' }}
     >
       <OceanBackdrop stop={cameraStop} />
@@ -153,8 +154,16 @@ export function App() {
           depthM={visualDepthM}
           promptNumber={phase === 'playing' ? roundIndex + 1 : 0}
           totalPrompts={QUESTIONS.length}
+          collapsed={keyboardOpen}
         />
-        <div ref={stageRef} className="relative min-h-0 flex-1" />
+        <div
+          ref={stageRef}
+          className="relative min-h-0 flex-1"
+          onPointerDown={() => {
+            // Tapping the open ocean while typing dismisses the on-screen keyboard.
+            if (keyboardOpen && document.activeElement instanceof HTMLElement) document.activeElement.blur();
+          }}
+        />
         {renderPhase()}
       </div>
       {/* Characters ride a zero-height track whose top glides to the open-water center as cards change. */}
