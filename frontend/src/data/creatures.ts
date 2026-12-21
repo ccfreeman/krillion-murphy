@@ -3,7 +3,6 @@ import type { DepthTier, InsightTier } from '../types/game';
 export interface CreatureConfig {
   depth: DepthTier;
   name: string;
-  depthLabel: string;
   greeting: string;
   /** Reaction line keyed by the insight tier the guess earned. */
   reactions: Record<InsightTier, string>;
@@ -16,7 +15,6 @@ export const CREATURES: Record<DepthTier, CreatureConfig> = {
   surface: {
     depth: 'surface',
     name: 'Moon Jellyfish',
-    depthLabel: '10 m',
     greeting: 'Still fresh from the surface.',
     reactions: {
       still_water: 'Nothing there.',
@@ -30,7 +28,6 @@ export const CREATURES: Record<DepthTier, CreatureConfig> = {
   twilight: {
     depth: 'twilight',
     name: 'Lanternfish',
-    depthLabel: '200 m',
     greeting: 'Look closer into the dark.',
     reactions: {
       still_water: 'Only shadow.',
@@ -44,7 +41,6 @@ export const CREATURES: Record<DepthTier, CreatureConfig> = {
   midnight: {
     depth: 'midnight',
     name: 'Nautilus',
-    depthLabel: '1,000 m',
     greeting: 'You have been here before.',
     reactions: {
       still_water: 'The spiral is silent.',
@@ -58,7 +54,6 @@ export const CREATURES: Record<DepthTier, CreatureConfig> = {
   abyss: {
     depth: 'abyss',
     name: 'Giant Oarfish',
-    depthLabel: '4,000 m',
     greeting: 'Few sink this far.',
     reactions: {
       still_water: 'The fragment dissolves.',
@@ -72,7 +67,6 @@ export const CREATURES: Record<DepthTier, CreatureConfig> = {
   trench: {
     depth: 'trench',
     name: 'Anglerfish',
-    depthLabel: '10,000 m',
     greeting: 'One last memory before the Whale.',
     reactions: {
       still_water: 'The lure goes dark.',

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { InsightFeedback } from './components/InsightFeedback';
 import { KrillSprite } from './components/KrillSprite';
 import { OceanBackdrop, WHALE_STOP } from './components/OceanBackdrop';
@@ -6,7 +6,7 @@ import { OceanHud } from './components/OceanHud';
 import { QuestionOverlay } from './components/QuestionOverlay';
 import { StartScreen } from './components/StartScreen';
 import { WhaleEnding } from './components/WhaleEnding';
-import { MAX_ROUND_SCORE } from './config/game';
+import { CREATURE_ENTRANCE_MS, MAX_ROUND_DEPTH_M } from './config/game';
 import { CREATURES } from './data/creatures';
 import { CreatureEmblem } from './components/CreatureEmblem';
 import { useNow } from './hooks/useNow';
@@ -21,7 +21,8 @@ import { assertNever } from './utils/exhaustive';
 const DESCENT_ID = getDescent().descentId;
 const QUESTIONS = getPublicQuestions();
 const LAST_INDEX = QUESTIONS.length - 1;
-const MAX_LIFE_SCORE = QUESTIONS.length * MAX_ROUND_SCORE;
+const MAX_LIFE_DEPTH_M = QUESTIONS.length * MAX_ROUND_DEPTH_M;
+const DEPTH_BANDS = DEPTH_TIERS.length;
 
 export function App() {
   const now = useNow(1000);
@@ -33,21 +34,34 @@ export function App() {
   const [results, setResults] = useState<ScoreResult[]>([]);
   const [lastLife, setLastLife] = useState<LifeRecord | null>(null);
 
+  // A creature swims in first; only then does its question card appear and the timer start.
+  useEffect(() => {
+    if (stage !== 'entering') return;
+    const id = setTimeout(() => setStage('answering'), CREATURE_ENTRANCE_MS);
+    return () => clearTimeout(id);
+  }, [stage]);
+
   const cooldownEndsAt = store.nextReincarnationAt;
-  const bestScore = store.bestScoreByDescent[DESCENT_ID] ?? null;
+  const bestDepth = store.bestDepthByDescent[DESCENT_ID] ?? null;
   const incarnationNumber = store.incarnationCount + 1;
 
-  const runningScore = results.reduce((sum, r) => sum + r.score, 0);
+  const runningDepthM = results.reduce((sum, r) => sum + r.depthGainedM, 0);
 
   // Camera stop: 0 at the surface intro, the current prompt's depth while playing, the whale at the end.
-  const cameraStop = phase === 'playing' ? roundIndex + 1 : phase === 'eaten' ? WHALE_STOP : 0;
+  // The camera sinks in proportion to the meters earned, so better answers reach darker water.
+  const cameraStop =
+    phase === 'playing'
+      ? 1 + (runningDepthM / MAX_LIFE_DEPTH_M) * (DEPTH_BANDS - 1)
+      : phase === 'eaten'
+        ? WHALE_STOP
+        : 0;
   // The creature shown in the stage row: one per depth tier, none on the surface or at the whale.
-  const activeTier = cameraStop >= 1 && cameraStop <= DEPTH_TIERS.length ? DEPTH_TIERS[cameraStop - 1] : null;
+  const activeTier = phase === 'playing' ? DEPTH_TIERS[roundIndex] : null;
 
   const startDescent = () => {
     setResults([]);
     setRoundIndex(0);
-    setStage('answering');
+    setStage('entering');
     setPhase('playing');
   };
 
@@ -63,7 +77,7 @@ export function App() {
   const handleDescend = () => {
     if (roundIndex < LAST_INDEX) {
       setRoundIndex((index) => index + 1);
-      setStage('answering');
+      setStage('entering');
       return;
     }
     finishLife();
@@ -74,7 +88,7 @@ export function App() {
     const guessesByQuestion = Object.fromEntries(results.map((r) => [r.questionId, r.guess]));
     const nextState = completeLife(store, {
       descentId: DESCENT_ID,
-      totalScore: runningScore,
+      totalDepthM: runningDepthM,
       guessesByQuestion,
       now: finishedAt,
     });
@@ -84,8 +98,8 @@ export function App() {
       incarnationNumber: nextState.incarnationCount,
       descentId: DESCENT_ID,
       completedAt: finishedAt,
-      totalScore: runningScore,
-      maxScore: MAX_LIFE_SCORE,
+      totalDepthM: runningDepthM,
+      maxDepthM: MAX_LIFE_DEPTH_M,
       results,
     });
     setPhase('eaten');
@@ -99,11 +113,9 @@ export function App() {
       <OceanBackdrop stop={cameraStop} />
       <div className="relative z-10 flex h-full flex-col">
         <OceanHud
-          stop={cameraStop}
+          depthM={runningDepthM}
           promptNumber={phase === 'playing' ? roundIndex + 1 : 0}
           totalPrompts={QUESTIONS.length}
-          score={runningScore}
-          maxScore={MAX_LIFE_SCORE}
         />
         <div className="relative min-h-0 flex-1">
           <KrillSprite />
@@ -127,7 +139,7 @@ export function App() {
           <div className="shrink-0 flex w-full justify-center px-3 pb-5 sm:px-6 sm:pb-8">
             <StartScreen
               incarnationNumber={incarnationNumber}
-              bestScore={bestScore}
+              bestDepthM={bestDepth}
               cooldownEndsAt={cooldownEndsAt}
               now={now}
               onDescend={startDescent}
@@ -142,7 +154,7 @@ export function App() {
           <div className="shrink-0 flex w-full justify-center px-3 pb-5 sm:px-6 sm:pb-8">
             <WhaleEnding
               life={lastLife}
-              bestScore={bestScore}
+              bestDepthM={bestDepth}
               cooldownEndsAt={cooldownEndsAt}
               now={now}
               onReincarnate={() => setPhase('intro')}
@@ -158,6 +170,7 @@ export function App() {
     const question = QUESTIONS[roundIndex];
     const creature = CREATURES[DEPTH_TIERS[roundIndex]];
     switch (stage) {
+      case 'entering':
       case 'answering':
       case 'submitting':
         return (

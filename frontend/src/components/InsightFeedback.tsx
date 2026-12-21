@@ -18,7 +18,7 @@ export function InsightFeedback({ result, creature, isFinalDepth, onDescend }: P
         <CreatureEmblem depth={creature.depth} className="h-20 w-20" />
         <div className="text-left">
           <p className="font-pixel text-[8px] tracking-wide text-cyan-200/70">{creature.name.toUpperCase()}</p>
-          <p className="font-pixel mt-2 text-sm text-rose-400">+{result.score} INSIGHT</p>
+          <p className="font-pixel mt-2 text-sm text-rose-400">+{result.depthGainedM.toLocaleString()} m</p>
           <p className="font-pixel mt-2 text-[8px] tracking-wide text-slate-300">{insightLabel(result.insightTier).toUpperCase()}</p>
         </div>
       </div>

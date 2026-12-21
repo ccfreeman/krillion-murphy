@@ -6,7 +6,8 @@ export interface StoredState {
   incarnationCount: number;
   /** Timestamp when the next incarnation unlocks, or null if none is pending. */
   nextReincarnationAt: number | null;
-  bestScoreByDescent: Record<string, number>;
+  /** Deepest descent (in meters) reached per descent id. */
+  bestDepthByDescent: Record<string, number>;
   /** Normalized guesses from prior lives, keyed by question id. */
   pastAnswersByQuestion: Record<string, string[]>;
 }
@@ -14,7 +15,7 @@ export interface StoredState {
 const DEFAULT_STATE: StoredState = {
   incarnationCount: 0,
   nextReincarnationAt: null,
-  bestScoreByDescent: {},
+  bestDepthByDescent: {},
   pastAnswersByQuestion: {},
 };
 
@@ -38,15 +39,15 @@ export function saveState(state: StoredState): void {
 
 export interface CompleteLifeInput {
   descentId: string;
-  totalScore: number;
+  totalDepthM: number;
   /** Raw guess text per question id from the life that just ended. */
   guessesByQuestion: Record<string, string>;
   now: number;
 }
 
-/** Pure: returns the state after a life ends. Records best score and past answers. */
+/** Pure: returns the state after a life ends. Records deepest descent and past answers. */
 export function completeLife(state: StoredState, input: CompleteLifeInput): StoredState {
-  const previousBest = state.bestScoreByDescent[input.descentId] ?? 0;
+  const previousBest = state.bestDepthByDescent[input.descentId] ?? 0;
 
   const pastAnswersByQuestion = { ...state.pastAnswersByQuestion };
   for (const [questionId, guess] of Object.entries(input.guessesByQuestion)) {
@@ -61,9 +62,9 @@ export function completeLife(state: StoredState, input: CompleteLifeInput): Stor
   return {
     incarnationCount: state.incarnationCount + 1,
     nextReincarnationAt: input.now + CYCLE_DURATION_MS,
-    bestScoreByDescent: {
-      ...state.bestScoreByDescent,
-      [input.descentId]: Math.max(previousBest, input.totalScore),
+    bestDepthByDescent: {
+      ...state.bestDepthByDescent,
+      [input.descentId]: Math.max(previousBest, input.totalDepthM),
     },
     pastAnswersByQuestion,
   };
