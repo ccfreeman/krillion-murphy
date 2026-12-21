@@ -16,7 +16,7 @@ export function StartScreen({ incarnationNumber, bestDepthM, cooldownEndsAt, now
     <section className="pixel-box flex w-[min(92vw,520px)] flex-col items-center gap-4 p-5 sm:gap-5 sm:p-8 text-center">
       <h1 className="font-pixel text-xl leading-relaxed text-slate-100 md:text-2xl">KRILLION MURPHY #{incarnationNumber}</h1>
       <p className="text-xl leading-relaxed text-white/75">
-        You are Krillion Murphy. Remembering your past brings you deeper.
+        You are Krillion Murphy. Remembering your past lives brings you deeper.
       </p>
       {bestDepthM !== null && (
         <p className="font-pixel text-[9px] text-cyan-200/70">DEEPEST DESCENT: {bestDepthM.toLocaleString()} m</p>
