@@ -27,7 +27,7 @@ export function WhaleEnding({ life, bestScore, cooldownEndsAt, now, onReincarnat
   };
 
   return (
-    <section className="pixel-box flex w-[min(92vw,560px)] flex-col items-center gap-4 p-7 text-center">
+    <section className="pixel-box flex w-[min(92vw,560px)] flex-col items-center max-h-[60dvh] gap-4 overflow-y-auto p-5 sm:max-h-none sm:p-7 text-center">
       <h2 className="font-pixel text-xs leading-relaxed text-slate-100">
         KRILLION MURPHY #{life.incarnationNumber} HAS LEFT THIS MORTAL COIL.
       </h2>

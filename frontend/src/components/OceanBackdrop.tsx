@@ -18,8 +18,8 @@ export function OceanBackdrop({ stop }: Props) {
     <div
       className="ocean-world absolute left-0 right-0 top-0 w-full"
       style={{
-        height: `${SCENE_STOPS * 100}vh`,
-        transform: `translateY(-${stop * 100}vh)`,
+        height: `${SCENE_STOPS * 100}dvh`,
+        transform: `translateY(-${stop * 100}dvh)`,
       }}
     >
       <SurfaceIntroBand />
@@ -46,7 +46,7 @@ const TIER_GRADIENTS = [
 /** Stop 0: the sunlit surface the player starts on. No creature here. */
 function SurfaceIntroBand() {
   return (
-    <section className="relative h-screen w-full overflow-hidden" style={{ background: INTRO_GRADIENT }}>
+    <section className="relative h-dvh w-full overflow-hidden" style={{ background: INTRO_GRADIENT }}>
       <WaterTexture upperLayer />
       <SurfaceDetails />
     </section>
@@ -62,16 +62,16 @@ interface OceanBandProps {
 /** Stops 1-5: a creature depth. The creature swims in from the right when the camera arrives. */
 function OceanBand({ index, creatureDepth, isActive }: OceanBandProps) {
   return (
-    <section className="relative h-screen w-full overflow-hidden" style={{ background: TIER_GRADIENTS[index] }}>
+    <section className="relative h-dvh w-full overflow-hidden" style={{ background: TIER_GRADIENTS[index] }}>
       <WaterTexture upperLayer={index === 0} />
       <DeepDetails />
       <div
-        className={`absolute right-[12%] top-[38%] -translate-y-1/2 transition-all duration-1000 ease-out ${
+        className={`absolute right-[8%] top-[24%] -translate-y-1/2 transition-all duration-1000 ease-out sm:right-[12%] sm:top-[38%] ${
           isActive ? 'translate-x-0 opacity-100' : 'translate-x-[60vw] opacity-0'
         }`}
         style={{ transitionDelay: isActive ? '600ms' : '0ms' }}
       >
-        <CreatureEmblem depth={creatureDepth} className="h-40 w-40" />
+        <CreatureEmblem depth={creatureDepth} className="h-28 w-28 sm:h-40 sm:w-40" />
       </div>
     </section>
   );
@@ -247,9 +247,9 @@ function PixelBoat() {
 
 function WhaleBand() {
   return (
-    <section className="relative h-screen w-full overflow-hidden" style={{ background: TIER_GRADIENTS[4] }}>
+    <section className="relative h-dvh w-full overflow-hidden" style={{ background: TIER_GRADIENTS[4] }}>
       <WaterTexture upperLayer={false} />
-      <div className="anim-drift absolute left-[20%] top-[30%] w-[60vw] max-w-[560px]">
+      <div className="anim-drift absolute left-[20%] top-[14%] w-[60vw] max-w-[560px] sm:top-[30%]">
         <svg viewBox="0 0 200 100" className="w-full" shapeRendering="crispEdges" aria-hidden="true">
           <rect x="10" y="40" width="150" height="30" fill="#0a1626" />
           <rect x="40" y="30" width="110" height="10" fill="#0a1626" />

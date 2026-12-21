@@ -87,7 +87,7 @@ export function App() {
   };
 
   return (
-    <main className="scanlines fixed inset-0 overflow-hidden text-slate-100">
+    <main className="scanlines fixed inset-0 h-dvh overflow-hidden text-slate-100">
       <OceanBackdrop stop={cameraStop} />
       <KrillSprite />
       <OceanHud
@@ -105,7 +105,7 @@ export function App() {
     switch (phase) {
       case 'intro':
         return (
-          <div className="absolute inset-0 z-10 flex items-center justify-center">
+          <div className="absolute inset-0 z-10 flex items-end justify-center px-3 pb-5 pt-16 sm:items-center sm:p-0">
             <StartScreen
               incarnationNumber={incarnationNumber}
               bestScore={bestScore}
@@ -120,7 +120,7 @@ export function App() {
       case 'eaten':
         if (!lastLife) return null;
         return (
-          <div className="absolute inset-0 z-10 flex items-center justify-center pt-16">
+          <div className="absolute inset-0 z-10 flex items-end justify-center px-3 pb-5 pt-16 sm:items-center sm:p-0">
             <WhaleEnding
               life={lastLife}
               bestScore={bestScore}
@@ -155,7 +155,7 @@ export function App() {
       case 'feedback': {
         const result = results[results.length - 1];
         return (
-          <div className="absolute inset-0 z-10 flex items-center justify-center pt-16">
+          <div className="absolute inset-0 z-10 flex items-end justify-center px-3 pb-5 pt-16 sm:items-center sm:p-0">
             <InsightFeedback
               result={result}
               creature={creature}
