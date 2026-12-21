@@ -1,7 +1,16 @@
+interface Props {
+  /** When true, the krill is swallowed by the whale. */
+  engulfed?: boolean;
+}
+
 /** The player's krill. Fixed in the viewport while the ocean world scrolls past it. */
-export function KrillSprite() {
+export function KrillSprite({ engulfed = false }: Props) {
   return (
-    <div className="pointer-events-none absolute left-[10%] top-1/2 -translate-y-1/2 sm:left-[16%]">
+    <div
+      className={`pointer-events-none absolute top-1/2 -translate-y-1/2 transition-[left,translate] duration-1000 ease-in-out ${
+        engulfed ? 'left-1/2 -translate-x-1/2 anim-krill-engulf' : 'left-[10%] sm:left-[16%]'
+      }`}
+    >
       <div className="anim-bob relative">
         <svg
           viewBox="0 0 64 46"

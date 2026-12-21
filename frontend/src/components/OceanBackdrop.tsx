@@ -235,16 +235,6 @@ function WhaleBand() {
   return (
     <section className="relative w-full overflow-hidden" style={{ height: BAND_HEIGHT, background: TIER_GRADIENTS[4] }}>
       <WaterTexture upperLayer={false} />
-      <div className="anim-drift absolute left-[20%] top-[18%] w-[60vw] max-w-[560px]">
-        <svg viewBox="0 0 200 100" className="w-full" shapeRendering="crispEdges" aria-hidden="true">
-          <rect x="10" y="40" width="150" height="30" fill="#0a1626" />
-          <rect x="40" y="30" width="110" height="10" fill="#0a1626" />
-          <rect x="160" y="34" width="30" height="22" fill="#0a1626" />
-          <rect x="170" y="20" width="24" height="10" fill="#0a1626" />
-          <rect x="176" y="70" width="20" height="10" fill="#0a1626" />
-          <rect x="60" y="48" width="4" height="4" fill="#ffffff" />
-        </svg>
-      </div>
     </section>
   );
 }
