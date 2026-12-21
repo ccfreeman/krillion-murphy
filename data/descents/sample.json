@@ -6,7 +6,7 @@
       "depth": "surface",
       "difficulty": "surface",
       "creature": "moon-jelly",
-      "prompt": "Do you remember where you were born?",
+      "prompt": "What was the name of the town in which you were born?",
       "canonicalAnswer": "Cork",
       "aliases": ["cork city", "county cork", "douglas"],
       "anchors": ["ireland", "irish", "cork", "munster", "douglas"],

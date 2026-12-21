@@ -66,12 +66,12 @@ function OceanBand({ index, creatureDepth, isActive }: OceanBandProps) {
       <WaterTexture upperLayer={index === 0} />
       <DeepDetails />
       <div
-        className={`absolute right-[8%] top-[24%] -translate-y-1/2 transition-all duration-1000 ease-out sm:right-[12%] sm:top-[38%] ${
+        className={`absolute right-[10%] top-[28%] -translate-y-1/2 transition-all duration-1000 ease-out sm:right-[16%] sm:top-[32%] ${
           isActive ? 'translate-x-0 opacity-100' : 'translate-x-[60vw] opacity-0'
         }`}
         style={{ transitionDelay: isActive ? '600ms' : '0ms' }}
       >
-        <CreatureEmblem depth={creatureDepth} className="h-28 w-28 sm:h-40 sm:w-40" />
+        <CreatureEmblem depth={creatureDepth} className="h-28 w-28 sm:h-36 sm:w-36" />
       </div>
     </section>
   );
@@ -249,7 +249,7 @@ function WhaleBand() {
   return (
     <section className="relative h-dvh w-full overflow-hidden" style={{ background: TIER_GRADIENTS[4] }}>
       <WaterTexture upperLayer={false} />
-      <div className="anim-drift absolute left-[20%] top-[14%] w-[60vw] max-w-[560px] sm:top-[30%]">
+      <div className="anim-drift absolute left-[20%] top-[14%] w-[60vw] max-w-[560px] sm:top-[16%]">
         <svg viewBox="0 0 200 100" className="w-full" shapeRendering="crispEdges" aria-hidden="true">
           <rect x="10" y="40" width="150" height="30" fill="#0a1626" />
           <rect x="40" y="30" width="110" height="10" fill="#0a1626" />
