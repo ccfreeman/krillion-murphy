@@ -1,7 +1,7 @@
 /** The player's krill. Fixed in the viewport while the ocean world scrolls past it. */
 export function KrillSprite() {
   return (
-    <div className="pointer-events-none absolute left-[10%] top-[28dvh] -translate-y-1/2 sm:left-[16%] sm:top-[32dvh]">
+    <div className="pointer-events-none absolute left-[10%] top-[38%] -translate-y-1/2 sm:left-[16%]">
       <div className="anim-bob relative">
         <svg viewBox="0 0 48 36" className="anim-glow h-14 w-18 sm:h-20 sm:w-24" shapeRendering="crispEdges" aria-label="Your krill">
           <rect x="10" y="14" width="26" height="10" fill="#ff5a6e" />

@@ -9,6 +9,7 @@ import { WhaleEnding } from './components/WhaleEnding';
 import { MAX_ROUND_SCORE } from './config/game';
 import { CREATURES } from './data/creatures';
 import { useNow } from './hooks/useNow';
+import { useVisualViewport } from './hooks/useVisualViewport';
 import { getDescent, getPublicQuestions } from './services/descent';
 import { completeLife, loadState, saveState, type StoredState } from './services/persistence';
 import { scoreAnswer } from './services/scoring';
@@ -23,6 +24,7 @@ const MAX_LIFE_SCORE = QUESTIONS.length * MAX_ROUND_SCORE;
 
 export function App() {
   const now = useNow(1000);
+  const viewport = useVisualViewport();
   const [store, setStore] = useState<StoredState>(loadState);
   const [phase, setPhase] = useState<GamePhase>('intro');
   const [roundIndex, setRoundIndex] = useState(0);
@@ -87,7 +89,10 @@ export function App() {
   };
 
   return (
-    <main className="scanlines fixed inset-0 h-dvh overflow-hidden text-slate-100">
+    <main
+      className="scanlines fixed inset-0 overflow-hidden text-slate-100"
+      style={viewport ? { top: viewport.offsetTop, height: viewport.height } : { height: '100dvh' }}
+    >
       <OceanBackdrop stop={cameraStop} />
       <KrillSprite />
       <OceanHud
