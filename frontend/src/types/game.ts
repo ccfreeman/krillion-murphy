@@ -5,7 +5,7 @@ export const INSIGHT_TIERS = ['still_water', 'faint_ripple', 'past_life_echo', '
 export type InsightTier = (typeof INSIGHT_TIERS)[number];
 
 export type GamePhase = 'intro' | 'playing' | 'eaten';
-export type RoundStage = 'entering' | 'answering' | 'submitting' | 'feedback';
+export type RoundStage = 'entering' | 'answering' | 'submitting' | 'feedback' | 'descending';
 
 /** Client-safe question: never contains answers, aliases, or anchors. */
 export interface PublicQuestion {

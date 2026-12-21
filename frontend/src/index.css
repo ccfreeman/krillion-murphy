@@ -120,6 +120,14 @@ body,
 
 .anim-creature-enter { animation: creature-enter 900ms ease-out 300ms both; }
 
+/* The departing creature glides off to the right as the krill sinks. */
+@keyframes creature-exit {
+  from { transform: translateX(0); opacity: 1; }
+  to { transform: translateX(60vw); opacity: 0; }
+}
+
+.anim-creature-exit { animation: creature-exit 750ms ease-in both; }
+
 /* Swim one way across the screen, then turn around and swim back. */
 @keyframes fish-swim-round-trip {
   0% { transform: translateX(-12vw) scaleX(1); }
