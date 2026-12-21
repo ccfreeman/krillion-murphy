@@ -8,10 +8,6 @@ export function getDescent(): DescentFile {
   return DESCENT;
 }
 
-export function getFullQuestions(): FullQuestion[] {
-  return DESCENT.questions;
-}
-
 export function getFullQuestion(questionId: string): FullQuestion {
   const question = DESCENT.questions.find((q) => q.id === questionId);
   if (!question) {
@@ -21,7 +17,7 @@ export function getFullQuestion(questionId: string): FullQuestion {
 }
 
 /** Strips grading data so UI components never see answers. */
-export function toPublicQuestion(question: FullQuestion): PublicQuestion {
+function toPublicQuestion(question: FullQuestion): PublicQuestion {
   return {
     id: question.id,
     depth: question.depth,

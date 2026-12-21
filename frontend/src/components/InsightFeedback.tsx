@@ -1,7 +1,7 @@
 import { ECHO_MESSAGE } from '../config/game';
 import type { CreatureConfig } from '../data/creatures';
-import type { InsightTier, ScoreResult } from '../types/game';
-import { assertNever } from '../utils/exhaustive';
+import { INSIGHT_META } from '../data/insight';
+import type { ScoreResult } from '../types/game';
 import { CreatureEmblem } from './CreatureEmblem';
 
 interface Props {
@@ -18,7 +18,7 @@ export function InsightFeedback({ result, creature, onDescend }: Props) {
         <div className="text-left">
           <p className="font-pixel text-[8px] tracking-wide text-cyan-200/70">{creature.name.toUpperCase()}</p>
           <p className="font-pixel mt-2 text-sm text-rose-400">+{result.depthGainedM.toLocaleString()} m</p>
-          <p className="font-pixel mt-2 text-[8px] tracking-wide text-slate-300">{insightLabel(result.insightTier).toUpperCase()}</p>
+          <p className="font-pixel mt-2 text-[8px] tracking-wide text-slate-300">{INSIGHT_META[result.insightTier].label.toUpperCase()}</p>
         </div>
       </div>
       <p className="text-xl italic text-white/85">{result.flavorText}</p>
@@ -33,19 +33,4 @@ export function InsightFeedback({ result, creature, onDescend }: Props) {
       </button>
     </section>
   );
-}
-
-function insightLabel(tier: InsightTier): string {
-  switch (tier) {
-    case 'still_water':
-      return 'Still Water';
-    case 'faint_ripple':
-      return 'Faint Ripple';
-    case 'past_life_echo':
-      return 'Echo of a Past Life';
-    case 'awakened_memory':
-      return 'Awakened Memory';
-    default:
-      return assertNever(tier);
-  }
 }

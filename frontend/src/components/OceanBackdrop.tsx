@@ -4,7 +4,7 @@ import { DEPTH_TIERS } from '../types/game';
  * and WHALE_STOP is the whale's maw at the bottom.
  */
 export const WHALE_STOP = DEPTH_TIERS.length + 1;
-export const SCENE_STOPS = WHALE_STOP + 1;
+const SCENE_STOPS = WHALE_STOP + 1;
 /** Each band is one viewport tall, expressed as a share of the scrolling world container. */
 const BAND_HEIGHT = `${100 / SCENE_STOPS}%`;
 
@@ -31,17 +31,19 @@ export function OceanBackdrop({ stop }: Props) {
   );
 }
 
-const INTRO_GRADIENT =
-  'linear-gradient(to bottom, #4ca3e6 0%, #7ec4f4 12%, #b5e2fa 20%, #2f8fb0 22%, #1f6e90 60%, #185a7a 100%)';
+/**
+ * Water color at each seam, top to bottom: seam 0 sits between the surface intro and the first
+ * depth band, seam i sits between depth bands i-1 and i, and the last entry is the whale's abyss.
+ * Every band is derived from these shared seams, so adjacent bands can never disagree at a boundary.
+ */
+const SEAM_COLORS = ['#1f6e90', '#185a7a', '#134b6b', '#0c2f4f', '#071c33', '#03101f', '#01060d'] as const;
 
-/** Gradient for each creature depth, sunlit at the top and fading to black at the trench. */
-const TIER_GRADIENTS = [
-  'linear-gradient(to bottom, #2f8fb0 0%, #1f6e90 60%, #185a7a 100%)',
-  'linear-gradient(to bottom, #185a7a 0%, #134b6b 100%)',
-  'linear-gradient(to bottom, #134b6b 0%, #0c2f4f 100%)',
-  'linear-gradient(to bottom, #0c2f4f 0%, #071c33 100%)',
-  'linear-gradient(to bottom, #071c33 0%, #03101f 100%)',
-] as const;
+const INTRO_GRADIENT = `linear-gradient(to bottom, #4ca3e6 0%, #7ec4f4 12%, #b5e2fa 20%, #2f8fb0 22%, ${SEAM_COLORS[0]} 100%)`;
+
+/** Band `index` spans seam `index` to seam `index + 1`, so it always meets its neighbors seamlessly. */
+function bandGradient(index: number): string {
+  return `linear-gradient(to bottom, ${SEAM_COLORS[index]} 0%, ${SEAM_COLORS[index + 1]} 100%)`;
+}
 
 /** Stop 0: the sunlit surface the player starts on. No creature here. */
 function SurfaceIntroBand() {
@@ -56,7 +58,7 @@ function SurfaceIntroBand() {
 /** Stops 1-5: a creature depth band. Creatures themselves are drawn in the stage row of the app. */
 function OceanBand({ index }: { index: number }) {
   return (
-    <section className="relative w-full overflow-hidden" style={{ height: BAND_HEIGHT, background: TIER_GRADIENTS[index] }}>
+    <section className="relative w-full overflow-hidden" style={{ height: BAND_HEIGHT, background: bandGradient(index) }}>
       <WaterTexture upperLayer={index === 0} />
       <DeepDetails />
     </section>
@@ -85,7 +87,7 @@ function WaterTexture({ upperLayer }: { upperLayer: boolean }) {
 }
 
 /**
- * Three wave layers that all end at the 22% horizon. The boat sits between the mid and
+ * Two wave layers that both end at the 22% horizon. The boat sits between the back and
  * front waves so the front crest laps over its hull. Every layer bottoms out at the same
  * color as the ocean body, so there is no flat horizon line.
  */
@@ -233,7 +235,7 @@ function PixelBoat() {
 
 function WhaleBand() {
   return (
-    <section className="relative w-full overflow-hidden" style={{ height: BAND_HEIGHT, background: TIER_GRADIENTS[4] }}>
+    <section className="relative w-full overflow-hidden" style={{ height: BAND_HEIGHT, background: bandGradient(DEPTH_TIERS.length) }}>
       <WaterTexture upperLayer={false} />
     </section>
   );

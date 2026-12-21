@@ -1,8 +1,7 @@
 export const DEPTH_TIERS = ['surface', 'twilight', 'midnight', 'abyss', 'trench'] as const;
 export type DepthTier = (typeof DEPTH_TIERS)[number];
 
-export const INSIGHT_TIERS = ['still_water', 'faint_ripple', 'past_life_echo', 'awakened_memory'] as const;
-export type InsightTier = (typeof INSIGHT_TIERS)[number];
+export type InsightTier = 'still_water' | 'faint_ripple' | 'past_life_echo' | 'awakened_memory';
 
 export type GamePhase = 'intro' | 'playing' | 'eaten';
 export type RoundStage = 'entering' | 'answering' | 'submitting' | 'feedback' | 'descending';
