@@ -18,79 +18,77 @@ export function CreatureEmblem({ depth, className = 'h-32 w-32' }: Props) {
 function renderShape(depth: DepthTier) {
   switch (depth) {
     case 'surface':
-      // Moon jellyfish: translucent opalescent bell with glowing 4-ring clover, scalloped rim, central oral arms, and wispy trailing tendrils.
+      // Moon / Crystal jellyfish: clear glass dome, luminous ribbed saucer collar, ivory rim, and sweeping curtain of fine tendrils drifting down-left.
       return (
         <g>
-          {/* Wispy hair-like fringe tendrils drifting gently with the current */}
-          <rect x="24" y="58" width="2" height="16" fill="#c4e4ff" />
-          <rect x="22" y="74" width="2" height="16" fill="#a8d5ff" />
-          <rect x="20" y="90" width="2" height="10" fill="#8cc4ff" />
+          {/* Ultra-clear glass upper dome */}
+          <rect x="34" y="16" width="52" height="4" fill="#dff2ff" fillOpacity="0.18" />
+          <rect x="24" y="20" width="72" height="6" fill="#dff2ff" fillOpacity="0.16" />
+          <rect x="18" y="26" width="84" height="10" fill="#dff2ff" fillOpacity="0.14" />
+          {/* Delicate glowing upper dome rim */}
+          <rect x="40" y="14" width="40" height="2" fill="#ffffff" fillOpacity="0.7" />
+          <rect x="28" y="16" width="12" height="2" fill="#cfeaff" fillOpacity="0.55" />
+          <rect x="80" y="16" width="12" height="2" fill="#cfeaff" fillOpacity="0.55" />
+          <rect x="20" y="20" width="8" height="2" fill="#cfeaff" fillOpacity="0.45" />
+          <rect x="92" y="20" width="8" height="2" fill="#cfeaff" fillOpacity="0.45" />
+          <rect x="16" y="24" width="4" height="12" fill="#cfeaff" fillOpacity="0.4" />
+          <rect x="100" y="24" width="4" height="12" fill="#cfeaff" fillOpacity="0.4" />
 
-          <rect x="34" y="60" width="2" height="18" fill="#e0d0ff" />
-          <rect x="32" y="78" width="2" height="16" fill="#c4e4ff" />
-          <rect x="30" y="94" width="2" height="10" fill="#a8d5ff" />
+          {/* Luminous ribbed horizontal saucer collar */}
+          <rect x="18" y="34" width="84" height="12" fill="#d8eeff" fillOpacity="0.28" />
+          {/* Soft glowing inner saucer disc */}
+          <rect x="38" y="38" width="44" height="6" fill="#fff6e5" fillOpacity="0.45" />
+          {/* Crisp radial silver-white ribs across the collar */}
+          <rect x="24" y="34" width="2" height="12" fill="#ffffff" fillOpacity="0.75" />
+          <rect x="34" y="33" width="2" height="13" fill="#ffffff" fillOpacity="0.85" />
+          <rect x="44" y="32" width="2" height="14" fill="#ffffff" fillOpacity="0.9" />
+          <rect x="54" y="32" width="2" height="14" fill="#ffffff" fillOpacity="0.9" />
+          <rect x="64" y="32" width="2" height="14" fill="#ffffff" fillOpacity="0.9" />
+          <rect x="74" y="32" width="2" height="14" fill="#ffffff" fillOpacity="0.9" />
+          <rect x="84" y="33" width="2" height="13" fill="#ffffff" fillOpacity="0.85" />
+          <rect x="94" y="34" width="2" height="12" fill="#ffffff" fillOpacity="0.75" />
 
-          <rect x="44" y="60" width="2" height="20" fill="#c4e4ff" />
-          <rect x="42" y="80" width="2" height="18" fill="#a8d5ff" />
+          {/* Bright glowing ivory-white lower rim */}
+          <rect x="20" y="46" width="80" height="4" fill="#ffffff" fillOpacity="0.95" />
+          <rect x="26" y="50" width="68" height="2" fill="#fff6e5" fillOpacity="0.8" />
 
-          <rect x="74" y="60" width="2" height="20" fill="#c4e4ff" />
-          <rect x="72" y="80" width="2" height="16" fill="#a8d5ff" />
+          {/* Soft translucent central mist beneath the bell */}
+          <rect x="44" y="52" width="28" height="18" fill="#d8eeff" fillOpacity="0.2" />
+          <rect x="38" y="70" width="26" height="20" fill="#cfeaff" fillOpacity="0.14" />
 
-          <rect x="84" y="60" width="2" height="18" fill="#e0d0ff" />
-          <rect x="82" y="78" width="2" height="16" fill="#c4e4ff" />
-          <rect x="80" y="94" width="2" height="10" fill="#a8d5ff" />
+          {/* Sweeping curtain of ultra-fine silver-white tendrils drifting down-left */}
+          <rect x="24" y="50" width="2" height="14" fill="#ffffff" fillOpacity="0.8" />
+          <rect x="20" y="64" width="2" height="14" fill="#d8eeff" fillOpacity="0.55" />
+          <rect x="14" y="78" width="2" height="14" fill="#cfeaff" fillOpacity="0.3" />
 
-          <rect x="94" y="58" width="2" height="16" fill="#c4e4ff" />
-          <rect x="92" y="74" width="2" height="14" fill="#a8d5ff" />
-          <rect x="90" y="88" width="2" height="10" fill="#8cc4ff" />
+          <rect x="34" y="52" width="2" height="16" fill="#ffffff" fillOpacity="0.85" />
+          <rect x="30" y="68" width="2" height="16" fill="#d8eeff" fillOpacity="0.6" />
+          <rect x="24" y="84" width="2" height="16" fill="#cfeaff" fillOpacity="0.35" />
 
-          {/* Two flowing ruffled central oral arms */}
-          <rect x="50" y="60" width="8" height="10" fill="#e9d5ff" />
-          <rect x="48" y="70" width="8" height="10" fill="#f5d0fe" />
-          <rect x="50" y="80" width="8" height="10" fill="#e9d5ff" />
-          <rect x="46" y="90" width="8" height="10" fill="#d8b4fe" />
-          <rect x="44" y="100" width="6" height="8" fill="#c4e4ff" />
+          <rect x="46" y="52" width="2" height="18" fill="#ffffff" fillOpacity="0.85" />
+          <rect x="42" y="70" width="2" height="18" fill="#d8eeff" fillOpacity="0.6" />
+          <rect x="36" y="88" width="2" height="18" fill="#cfeaff" fillOpacity="0.35" />
 
-          <rect x="62" y="60" width="8" height="12" fill="#f5d0fe" />
-          <rect x="64" y="72" width="8" height="10" fill="#ffffff" />
-          <rect x="62" y="82" width="8" height="10" fill="#e9d5ff" />
-          <rect x="64" y="92" width="6" height="10" fill="#d8b4fe" />
-          <rect x="62" y="102" width="6" height="8" fill="#c4e4ff" />
+          <rect x="58" y="52" width="2" height="20" fill="#ffffff" fillOpacity="0.9" />
+          <rect x="54" y="72" width="2" height="18" fill="#d8eeff" fillOpacity="0.6" />
+          <rect x="48" y="90" width="2" height="18" fill="#cfeaff" fillOpacity="0.35" />
 
-          {/* Smooth translucent opalescent moon-jelly bell */}
-          <rect x="42" y="16" width="36" height="4" fill="#e6f7ff" />
-          <rect x="32" y="20" width="56" height="6" fill="#d4efff" />
-          <rect x="24" y="26" width="72" height="8" fill="#c4e4ff" />
-          <rect x="20" y="34" width="80" height="12" fill="#b8d8ff" />
-          <rect x="18" y="46" width="84" height="10" fill="#c9c8ff" />
-          {/* Luminous outer bell rim & gentle scallops */}
-          <rect x="20" y="54" width="80" height="4" fill="#f5e6ff" />
-          <rect x="24" y="58" width="12" height="4" fill="#ffffff" />
-          <rect x="44" y="58" width="14" height="4" fill="#ffffff" />
-          <rect x="62" y="58" width="14" height="4" fill="#ffffff" />
-          <rect x="84" y="58" width="12" height="4" fill="#ffffff" />
+          <rect x="70" y="52" width="2" height="18" fill="#ffffff" fillOpacity="0.85" />
+          <rect x="66" y="70" width="2" height="18" fill="#d8eeff" fillOpacity="0.6" />
+          <rect x="60" y="88" width="2" height="16" fill="#cfeaff" fillOpacity="0.3" />
 
-          {/* Subtle translucent radial ribs along lower bell */}
-          <rect x="30" y="42" width="2" height="12" fill="#e6f7ff" />
-          <rect x="40" y="44" width="2" height="10" fill="#e6f7ff" />
-          <rect x="52" y="44" width="2" height="10" fill="#e6f7ff" />
-          <rect x="66" y="44" width="2" height="10" fill="#e6f7ff" />
-          <rect x="78" y="44" width="2" height="10" fill="#e6f7ff" />
-          <rect x="88" y="42" width="2" height="12" fill="#e6f7ff" />
+          <rect x="82" y="52" width="2" height="16" fill="#ffffff" fillOpacity="0.8" />
+          <rect x="78" y="68" width="2" height="16" fill="#d8eeff" fillOpacity="0.55" />
+          <rect x="72" y="84" width="2" height="14" fill="#cfeaff" fillOpacity="0.3" />
 
-          {/* Iconic glowing 4-ring moon jellyfish clover inside the dome */}
-          {/* Top-left & top-right rings */}
-          <rect x="42" y="26" width="12" height="6" fill="#f5c2ff" />
-          <rect x="45" y="28" width="6" height="2" fill="#b8d8ff" />
-          <rect x="66" y="26" width="12" height="6" fill="#f5c2ff" />
-          <rect x="69" y="28" width="6" height="2" fill="#b8d8ff" />
-          {/* Lower-left & lower-right rings */}
-          <rect x="36" y="34" width="14" height="8" fill="#ffffff" />
-          <rect x="39" y="36" width="8" height="4" fill="#c9c8ff" />
-          <rect x="70" y="34" width="14" height="8" fill="#ffffff" />
-          <rect x="73" y="36" width="8" height="4" fill="#c9c8ff" />
-          {/* Soft glowing crown highlight */}
-          <rect x="46" y="18" width="28" height="2" fill="#ffffff" />
+          <rect x="92" y="50" width="2" height="14" fill="#ffffff" fillOpacity="0.75" />
+          <rect x="88" y="64" width="2" height="14" fill="#d8eeff" fillOpacity="0.5" />
+          <rect x="82" y="78" width="2" height="12" fill="#cfeaff" fillOpacity="0.25" />
+
+          {/* Tiny golden-white bioluminescent flecks drifting in the tendrils */}
+          <rect x="38" y="66" width="2" height="2" fill="#fff6cc" />
+          <rect x="64" y="78" width="2" height="2" fill="#fff6cc" />
+          <rect x="46" y="92" width="2" height="2" fill="#fff6cc" />
         </g>
       );
     case 'twilight':
