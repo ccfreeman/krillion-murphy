@@ -13,8 +13,8 @@ interface Props {
 const ROUND_MS = ROUND_DURATION_SECONDS * 1000;
 
 /**
- * The round UI: a floating prompt box over the ocean and a pinned bottom dock with the
- * countdown dial, answer input, and DIVE button. Auto-submits the draft when time runs out.
+ * The round UI: one compact pixel panel holding the prompt, answer input, countdown dial,
+ * and DIVE button. Auto-submits the draft when time runs out.
  */
 export function QuestionOverlay({ question, creature, stage, onSubmit }: Props) {
   const [draft, setDraft] = useState('');
@@ -56,8 +56,14 @@ export function QuestionOverlay({ question, creature, stage, onSubmit }: Props) 
   const percentLeft = (remainingMs / ROUND_MS) * 100;
 
   return (
-    <div className="absolute inset-0 z-10 flex flex-col items-center justify-end gap-3 px-3 pb-3 pt-16 sm:px-6 sm:pb-6">
-      <section className="pixel-box w-full max-w-[680px] p-3.5 sm:p-5">
+    <div className="absolute inset-0 z-10 flex flex-col items-center justify-end gap-3 px-2.5 pb-2.5 pt-16 sm:px-6 sm:pb-6">
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          submit();
+        }}
+        className="pixel-box flex w-full max-w-[680px] flex-col p-2.5 sm:p-4"
+      >
         <div className="font-pixel flex items-center justify-between gap-3 text-[8px] tracking-wide">
           <span className="text-cyan-200/70">{creature.name}</span>
           <button
@@ -68,20 +74,12 @@ export function QuestionOverlay({ question, creature, stage, onSubmit }: Props) 
             {showHint ? 'HIDE' : 'HINT'}
           </button>
         </div>
-        <p className="mt-3 text-xl leading-snug text-slate-100 sm:mt-4 sm:text-3xl">{question.prompt}</p>
-        {showHint && <p className="mt-3 text-base text-cyan-200/70">{question.hint}</p>}
-      </section>
+        <p className="mt-1.5 text-lg leading-snug text-slate-100 sm:mt-2 sm:text-2xl">{question.prompt}</p>
+        {showHint && <p className="mt-1.5 text-sm text-cyan-200/70 sm:text-base">{question.hint}</p>}
 
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          submit();
-        }}
-        className="pixel-box flex w-full max-w-[680px] flex-col gap-2 p-3"
-      >
-        <div className="flex items-center gap-3">
+        <div className="mt-2.5 flex items-center gap-2 border-t border-cyan-500/25 pt-2.5 sm:mt-3 sm:gap-3 sm:pt-3">
           <div
-            className={`font-pixel flex h-11 w-11 shrink-0 sm:h-14 sm:w-14 items-center justify-center rounded-full border-4 bg-slate-950 text-sm ${
+            className={`font-pixel flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 bg-slate-950 text-[10px] sm:h-11 sm:w-11 sm:border-4 sm:text-xs ${
               secondsLeft <= 5 ? 'border-rose-400 text-rose-300' : 'border-cyan-300 text-cyan-300'
             } shadow-[0_0_14px_rgba(103,232,249,0.6)]`}
             aria-label={`${secondsLeft} seconds remaining`}
@@ -98,17 +96,17 @@ export function QuestionOverlay({ question, creature, stage, onSubmit }: Props) 
             }}
             placeholder="type one answer..."
             autoFocus
-            className="min-w-0 flex-1 border-2 border-cyan-400/70 bg-slate-950 px-3 py-2 text-xl sm:px-4 sm:text-2xl text-cyan-50 outline-none placeholder:text-cyan-200/35 focus:border-cyan-200 disabled:opacity-60"
+            className="min-w-0 flex-1 border-2 border-cyan-400/70 bg-slate-950 px-2.5 py-1 text-base text-cyan-50 outline-none placeholder:text-cyan-200/35 focus:border-cyan-200 disabled:opacity-60 sm:px-3 sm:py-1.5 sm:text-xl"
           />
           <button
             type="submit"
             disabled={!editable || !draft.trim()}
-            className="font-pixel shrink-0 border-4 border-rose-300 bg-rose-500 px-3.5 py-2.5 sm:px-5 sm:py-3 text-xs tracking-wider text-slate-950 transition hover:bg-rose-400 disabled:opacity-40"
+            className="font-pixel shrink-0 border-2 bg-rose-500 px-3 py-1.5 text-[10px] tracking-wider text-slate-950 transition border-rose-300 hover:bg-rose-400 disabled:opacity-40 sm:border-4 sm:px-4 sm:py-2 sm:text-xs"
           >
             {stage === 'submitting' ? '...' : 'DIVE'}
           </button>
         </div>
-        <div className="h-1 w-full bg-slate-800">
+        <div className="mt-2 h-1 w-full bg-slate-800">
           <div className="h-full bg-cyan-300 transition-[width] duration-100" style={{ width: `${percentLeft}%` }} />
         </div>
       </form>

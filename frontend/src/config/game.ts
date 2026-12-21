@@ -16,4 +16,4 @@ export const API_BASE_URL: string = import.meta.env.VITE_API_BASE_URL ?? '';
 export const STORAGE_KEY = 'krillion-murphy:v1';
 
 export const ECHO_MESSAGE =
-  'You have said that before; you retain memory of your previous Krillion Murphy lives, but not of your true self.';
+  'You have said that before. You access memories of your previous lives, but not yet of your true self.';
