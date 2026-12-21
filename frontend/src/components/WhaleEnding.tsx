@@ -28,19 +28,19 @@ export function WhaleEnding({ life, bestScore, cooldownEndsAt, now, onReincarnat
 
   return (
     <section className="pixel-box flex w-[min(92vw,560px)] flex-col items-center gap-4 p-7 text-center">
-      <h2 className="text-lg font-bold leading-snug text-slate-100">
+      <h2 className="font-pixel text-xs leading-relaxed text-slate-100">
         KRILLION MURPHY #{life.incarnationNumber} HAS LEFT THIS MORTAL COIL.
       </h2>
-      <p className="text-sm text-cyan-200">
+      <p className="text-xl text-cyan-200">
         {ready ? 'THE WHEEL HAS TURNED. YOU MAY RETURN.' : `RETURN IN ${formatMMSS(remainingMs)}`}
       </p>
 
-      <p className="text-4xl font-bold text-rose-400">
-        {life.totalScore} <span className="text-base text-rose-200/60">/ {life.maxScore}</span>
+      <p className="font-pixel text-3xl text-rose-400">
+        {life.totalScore} <span className="text-xs text-rose-200/60">/ {life.maxScore}</span>
       </p>
-      {bestScore !== null && <p className="text-xs text-cyan-200/70">BEST PAST-LIFE INSIGHT: {bestScore}</p>}
+      {bestScore !== null && <p className="font-pixel text-[8px] text-cyan-200/70">BEST PAST-LIFE INSIGHT: {bestScore}</p>}
 
-      <ul className="w-full space-y-2 border-2 border-slate-800 bg-slate-950/80 p-4 text-left text-xs">
+      <ul className="w-full space-y-2 border-2 border-slate-800 bg-slate-950/80 p-4 text-left text-lg">
         {life.results.map((result) => (
           <li key={result.questionId} className="flex justify-between gap-4">
             <span>
@@ -58,7 +58,7 @@ export function WhaleEnding({ life, bestScore, cooldownEndsAt, now, onReincarnat
         <button
           type="button"
           onClick={copyShareText}
-          className="border-2 border-cyan-300 px-5 py-2 text-xs tracking-widest text-cyan-200 transition hover:bg-cyan-300/10"
+          className="font-pixel border-2 border-cyan-300 px-4 py-3 text-[9px] tracking-wide text-cyan-200 transition hover:bg-cyan-300/10"
         >
           {copied ? 'COPIED' : 'COPY SHARE CARD'}
         </button>
@@ -66,7 +66,7 @@ export function WhaleEnding({ life, bestScore, cooldownEndsAt, now, onReincarnat
           type="button"
           onClick={onReincarnate}
           disabled={!ready}
-          className="border-4 border-rose-300 bg-rose-500 px-6 py-2 text-xs font-bold tracking-[0.25em] text-slate-950 transition disabled:cursor-not-allowed disabled:opacity-40"
+          className="font-pixel border-4 border-rose-300 bg-rose-500 px-5 py-3 text-[9px] tracking-wide text-slate-950 transition disabled:cursor-not-allowed disabled:opacity-40"
         >
           REINCARNATE
         </button>

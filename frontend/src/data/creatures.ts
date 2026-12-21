@@ -15,7 +15,7 @@ export interface CreatureConfig {
 export const CREATURES: Record<DepthTier, CreatureConfig> = {
   surface: {
     depth: 'surface',
-    name: 'Moon Jelly',
+    name: 'Moon Jellyfish',
     depthLabel: '10 m',
     greeting: 'Still fresh from the surface.',
     reactions: {

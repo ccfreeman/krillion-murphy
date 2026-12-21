@@ -60,18 +60,18 @@ export function QuestionOverlay({ question, creature, promptNumber, totalPrompts
   return (
     <>
       <section className="pixel-box absolute left-1/2 top-[16vh] z-10 w-[min(92vw,640px)] -translate-x-1/2 p-5">
-        <div className="flex items-center justify-between text-[11px] tracking-[0.25em] text-rose-300">
+        <div className="font-pixel flex items-center justify-between text-[8px] tracking-wide text-rose-300">
           <span>
             PROMPT {promptNumber} OF {totalPrompts}
           </span>
           <span className="text-cyan-200/70">{creature.name}</span>
         </div>
-        <p className="mt-2 text-sm italic text-white/70">{creature.greeting}</p>
-        <p className="mt-4 text-xl font-semibold leading-snug text-slate-100">{question.prompt}</p>
+        <p className="mt-2 text-lg italic text-white/70">{creature.greeting}</p>
+        <p className="mt-4 text-2xl leading-snug text-slate-100 sm:text-3xl">{question.prompt}</p>
         <button
           type="button"
           onClick={() => setShowHint((v) => !v)}
-          className="mt-3 text-xs tracking-wide text-cyan-200/70 underline-offset-4 hover:underline"
+          className="mt-3 text-base tracking-wide text-cyan-200/70 underline-offset-4 hover:underline"
         >
           {showHint ? question.hint : 'Show a hint'}
         </button>
@@ -86,7 +86,7 @@ export function QuestionOverlay({ question, creature, promptNumber, totalPrompts
       >
         <div className="flex items-center gap-3">
           <div
-            className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-4 bg-slate-950 text-xl font-bold ${
+            className={`font-pixel flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-4 bg-slate-950 text-sm ${
               secondsLeft <= 5 ? 'border-rose-400 text-rose-300' : 'border-cyan-300 text-cyan-300'
             } shadow-[0_0_14px_rgba(103,232,249,0.6)]`}
             aria-label={`${secondsLeft} seconds remaining`}
@@ -103,12 +103,12 @@ export function QuestionOverlay({ question, creature, promptNumber, totalPrompts
             }}
             placeholder="type one answer..."
             autoFocus
-            className="min-w-0 flex-1 border-2 border-cyan-400/70 bg-slate-950 px-4 py-3 text-lg text-cyan-50 outline-none placeholder:text-cyan-200/35 focus:border-cyan-200 disabled:opacity-60"
+            className="min-w-0 flex-1 border-2 border-cyan-400/70 bg-slate-950 px-4 py-2 text-2xl text-cyan-50 outline-none placeholder:text-cyan-200/35 focus:border-cyan-200 disabled:opacity-60"
           />
           <button
             type="submit"
             disabled={!editable || !draft.trim()}
-            className="shrink-0 border-4 border-rose-300 bg-rose-500 px-5 py-3 text-sm font-bold tracking-[0.2em] text-slate-950 transition hover:bg-rose-400 disabled:opacity-40"
+            className="font-pixel shrink-0 border-4 border-rose-300 bg-rose-500 px-5 py-3 text-xs tracking-wider text-slate-950 transition hover:bg-rose-400 disabled:opacity-40"
           >
             {stage === 'submitting' ? '...' : 'DIVE'}
           </button>

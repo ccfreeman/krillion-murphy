@@ -18,7 +18,7 @@ export function CreatureEmblem({ depth, className = 'h-32 w-32' }: Props) {
 function renderShape(depth: DepthTier) {
   switch (depth) {
     case 'surface':
-      // Moon jelly: pixel dome with tendrils.
+      // Moon jellyfish: pixel dome with tendrils.
       return (
         <g>
           <rect x="30" y="30" width="60" height="10" fill="#e6fbff" />
