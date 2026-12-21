@@ -24,7 +24,7 @@ export function OceanHud({ stop, promptNumber, totalPrompts, score, maxScore }: 
   const depthLabel = depthLabelForStop(stop);
 
   return (
-    <header className="pointer-events-none absolute left-0 right-0 top-0 z-20 flex items-start justify-between gap-2 p-2 sm:gap-4 sm:p-4">
+    <header className="pointer-events-none relative z-20 flex shrink-0 items-start justify-between gap-2 p-2 sm:gap-4 sm:p-4">
       <div className="pixel-box px-2 py-1.5 text-center sm:px-4 sm:py-2">
         <p className="font-pixel text-[8px] tracking-wide text-cyan-200/70">DEPTH</p>
         <p className="font-pixel mt-1 text-xs text-cyan-300">{depthLabel}</p>

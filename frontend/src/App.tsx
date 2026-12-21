@@ -8,6 +8,7 @@ import { StartScreen } from './components/StartScreen';
 import { WhaleEnding } from './components/WhaleEnding';
 import { MAX_ROUND_SCORE } from './config/game';
 import { CREATURES } from './data/creatures';
+import { CreatureEmblem } from './components/CreatureEmblem';
 import { useNow } from './hooks/useNow';
 import { useVisualViewport } from './hooks/useVisualViewport';
 import { getDescent, getPublicQuestions } from './services/descent';
@@ -40,6 +41,8 @@ export function App() {
 
   // Camera stop: 0 at the surface intro, the current prompt's depth while playing, the whale at the end.
   const cameraStop = phase === 'playing' ? roundIndex + 1 : phase === 'eaten' ? WHALE_STOP : 0;
+  // The creature shown in the stage row: one per depth tier, none on the surface or at the whale.
+  const activeTier = cameraStop >= 1 && cameraStop <= DEPTH_TIERS.length ? DEPTH_TIERS[cameraStop - 1] : null;
 
   const startDescent = () => {
     setResults([]);
@@ -94,15 +97,26 @@ export function App() {
       style={viewport ? { top: viewport.offsetTop, height: viewport.height } : { height: '100dvh' }}
     >
       <OceanBackdrop stop={cameraStop} />
-      <KrillSprite />
-      <OceanHud
-        stop={cameraStop}
-        promptNumber={phase === 'playing' ? roundIndex + 1 : 0}
-        totalPrompts={QUESTIONS.length}
-        score={runningScore}
-        maxScore={MAX_LIFE_SCORE}
-      />
-      {renderPhase()}
+      <div className="relative z-10 flex h-full flex-col">
+        <OceanHud
+          stop={cameraStop}
+          promptNumber={phase === 'playing' ? roundIndex + 1 : 0}
+          totalPrompts={QUESTIONS.length}
+          score={runningScore}
+          maxScore={MAX_LIFE_SCORE}
+        />
+        <div className="relative min-h-0 flex-1">
+          <KrillSprite />
+          {activeTier && (
+            <div key={activeTier} className="absolute right-[10%] top-1/2 -translate-y-1/2 sm:right-[16%]">
+              <div className="anim-creature-enter">
+                <CreatureEmblem depth={activeTier} className="h-24 w-24 sm:h-36 sm:w-36" />
+              </div>
+            </div>
+          )}
+        </div>
+        {renderPhase()}
+      </div>
     </main>
   );
 
@@ -110,7 +124,7 @@ export function App() {
     switch (phase) {
       case 'intro':
         return (
-          <div className="absolute inset-0 z-10 flex items-end justify-center px-3 pb-5 pt-16 sm:px-6 sm:pb-8">
+          <div className="shrink-0 flex w-full justify-center px-3 pb-5 sm:px-6 sm:pb-8">
             <StartScreen
               incarnationNumber={incarnationNumber}
               bestScore={bestScore}
@@ -125,7 +139,7 @@ export function App() {
       case 'eaten':
         if (!lastLife) return null;
         return (
-          <div className="absolute inset-0 z-10 flex items-end justify-center px-3 pb-5 pt-16 sm:px-6 sm:pb-8">
+          <div className="shrink-0 flex w-full justify-center px-3 pb-5 sm:px-6 sm:pb-8">
             <WhaleEnding
               life={lastLife}
               bestScore={bestScore}
@@ -158,7 +172,7 @@ export function App() {
       case 'feedback': {
         const result = results[results.length - 1];
         return (
-          <div className="absolute inset-0 z-10 flex items-end justify-center px-3 pb-5 pt-16 sm:px-6 sm:pb-8">
+          <div className="shrink-0 flex w-full justify-center px-3 pb-5 sm:px-6 sm:pb-8">
             <InsightFeedback
               result={result}
               creature={creature}

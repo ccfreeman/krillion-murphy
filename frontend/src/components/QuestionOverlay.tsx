@@ -56,7 +56,7 @@ export function QuestionOverlay({ question, creature, stage, onSubmit }: Props) 
   const percentLeft = (remainingMs / ROUND_MS) * 100;
 
   return (
-    <div className="absolute inset-0 z-10 flex flex-col items-center justify-end gap-3 px-2.5 pb-2.5 pt-16 sm:px-6 sm:pb-6">
+    <div className="shrink-0 flex w-full flex-col items-center px-2.5 pb-2.5 sm:px-6 sm:pb-6">
       <form
         onSubmit={(event) => {
           event.preventDefault();
