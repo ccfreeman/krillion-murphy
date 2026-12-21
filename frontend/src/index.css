@@ -5,6 +5,8 @@ body,
 #root {
   height: 100%;
   margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
   background: #03070d;
   font-family: 'VT323', ui-monospace, monospace;
   font-size: 20px;
