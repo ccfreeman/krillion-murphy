@@ -4,6 +4,9 @@ export const CYCLE_DURATION_MS = 5 * 1000;
 /** Time for a creature to swim in before its question card appears. Matches the entrance animation. */
 export const CREATURE_ENTRANCE_MS = 1200;
 
+/** Time for the departing creature to glide off to the right while the krill sinks. */
+export const CREATURE_EXIT_MS = 850;
+
 /** Seconds allowed to answer each creature's question. */
 export const ROUND_DURATION_SECONDS = 20;
 

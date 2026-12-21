@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { InsightFeedback } from './components/InsightFeedback';
 import { KrillSprite } from './components/KrillSprite';
 import { OceanBackdrop, WHALE_STOP } from './components/OceanBackdrop';
@@ -6,7 +6,7 @@ import { OceanHud } from './components/OceanHud';
 import { QuestionOverlay } from './components/QuestionOverlay';
 import { StartScreen } from './components/StartScreen';
 import { WhaleEnding } from './components/WhaleEnding';
-import { CREATURE_ENTRANCE_MS, MAX_ROUND_DEPTH_M } from './config/game';
+import { CREATURE_ENTRANCE_MS, CREATURE_EXIT_MS, MAX_ROUND_DEPTH_M } from './config/game';
 import { CREATURES } from './data/creatures';
 import { CreatureEmblem } from './components/CreatureEmblem';
 import { useNow } from './hooks/useNow';
@@ -33,11 +33,48 @@ export function App() {
   const [stage, setStage] = useState<RoundStage>('answering');
   const [results, setResults] = useState<ScoreResult[]>([]);
   const [lastLife, setLastLife] = useState<LifeRecord | null>(null);
+  // The depth the krill has actually sunk to. Only advances when the player clicks DESCEND.
+  const [visualDepthM, setVisualDepthM] = useState(0);
+
+  // Vertical center of the open-water slot above the bottom card, measured relative to <main>.
+  const mainRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [stageCenterY, setStageCenterY] = useState<number | null>(null);
+
+  useLayoutEffect(() => {
+    const main = mainRef.current;
+    const stage = stageRef.current;
+    if (!main || !stage) return;
+    const measure = () => {
+      const m = main.getBoundingClientRect();
+      const s = stage.getBoundingClientRect();
+      setStageCenterY(s.top - m.top + s.height / 2);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(main);
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, []);
 
   // A creature swims in first; only then does its question card appear and the timer start.
   useEffect(() => {
     if (stage !== 'entering') return;
     const id = setTimeout(() => setStage('answering'), CREATURE_ENTRANCE_MS);
+    return () => clearTimeout(id);
+  }, [stage]);
+
+  // After the krill sinks, the old creature has exited: bring in the next one, or end the life.
+  useEffect(() => {
+    if (stage !== 'descending') return;
+    const id = setTimeout(() => {
+      if (roundIndex < LAST_INDEX) {
+        setRoundIndex((index) => index + 1);
+        setStage('entering');
+      } else {
+        finishLife();
+      }
+    }, CREATURE_EXIT_MS);
     return () => clearTimeout(id);
   }, [stage]);
 
@@ -47,11 +84,11 @@ export function App() {
 
   const runningDepthM = results.reduce((sum, r) => sum + r.depthGainedM, 0);
 
-  // Camera stop: 0 at the surface intro, the current prompt's depth while playing, the whale at the end.
+  // Camera stop: 0 at the surface intro, the visual depth while playing, the whale at the end.
   // The camera sinks in proportion to the meters earned, so better answers reach darker water.
   const cameraStop =
     phase === 'playing'
-      ? 1 + (runningDepthM / MAX_LIFE_DEPTH_M) * (DEPTH_BANDS - 1)
+      ? 1 + (visualDepthM / MAX_LIFE_DEPTH_M) * (DEPTH_BANDS - 1)
       : phase === 'eaten'
         ? WHALE_STOP
         : 0;
@@ -61,6 +98,7 @@ export function App() {
   const startDescent = () => {
     setResults([]);
     setRoundIndex(0);
+    setVisualDepthM(0);
     setStage('entering');
     setPhase('playing');
   };
@@ -74,13 +112,11 @@ export function App() {
     setStage('feedback');
   };
 
+  // DESCEND: the krill sinks to the new depth while the current creature exits.
+  // The next creature (or the whale) follows once the exit finishes.
   const handleDescend = () => {
-    if (roundIndex < LAST_INDEX) {
-      setRoundIndex((index) => index + 1);
-      setStage('entering');
-      return;
-    }
-    finishLife();
+    setVisualDepthM(runningDepthM);
+    setStage('descending');
   };
 
   const finishLife = () => {
@@ -107,27 +143,33 @@ export function App() {
 
   return (
     <main
+      ref={mainRef}
       className="scanlines fixed inset-0 overflow-hidden text-slate-100"
       style={viewport ? { top: viewport.offsetTop, height: viewport.height } : { height: '100dvh' }}
     >
       <OceanBackdrop stop={cameraStop} />
       <div className="relative z-10 flex h-full flex-col">
         <OceanHud
-          depthM={runningDepthM}
+          depthM={visualDepthM}
           promptNumber={phase === 'playing' ? roundIndex + 1 : 0}
           totalPrompts={QUESTIONS.length}
         />
-        <div className="relative min-h-0 flex-1">
-          <KrillSprite />
-          {activeTier && (
-            <div key={activeTier} className="absolute right-[10%] top-1/2 -translate-y-1/2 sm:right-[16%]">
-              <div className="anim-creature-enter">
-                <CreatureEmblem depth={activeTier} className="h-24 w-24 sm:h-36 sm:w-36" />
-              </div>
-            </div>
-          )}
-        </div>
+        <div ref={stageRef} className="relative min-h-0 flex-1" />
         {renderPhase()}
+      </div>
+      {/* Characters ride a zero-height track whose top glides to the open-water center as cards change. */}
+      <div
+        className="pointer-events-none absolute inset-x-0 z-10 h-0 transition-[top] duration-500 ease-in-out"
+        style={{ top: stageCenterY ?? '50%' }}
+      >
+        <KrillSprite />
+        {activeTier && (
+          <div key={activeTier} className="absolute right-[10%] top-1/2 -translate-y-1/2 sm:right-[16%]">
+            <div className={stage === 'descending' ? 'anim-creature-exit' : 'anim-creature-enter'}>
+              <CreatureEmblem depth={activeTier} className="h-24 w-24 sm:h-36 sm:w-36" />
+            </div>
+          </div>
+        )}
       </div>
     </main>
   );
@@ -170,6 +212,9 @@ export function App() {
     const question = QUESTIONS[roundIndex];
     const creature = CREATURES[DEPTH_TIERS[roundIndex]];
     switch (stage) {
+      case 'descending':
+        // The bottom card is cleared while the krill sinks and the old creature exits.
+        return null;
       case 'entering':
       case 'answering':
       case 'submitting':
