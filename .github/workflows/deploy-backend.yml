@@ -3,8 +3,13 @@ name: Deploy Backend
 on:
   push:
     branches: [main]
-    paths: ["backend/**"]
-  workflow_dispatch: # Run manually from any branch to get a no-traffic preview revision
+    paths: ["backend/**", "data/descents/**"]
+  workflow_dispatch:
+    inputs:
+      db_only:
+        description: "Run tests, migrations, and seeding only (skip the Cloud Run build and deploy). Migrations and seeding run on main only."
+        type: boolean
+        default: false
 
 env:
   PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
@@ -24,18 +29,55 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Authenticate to Google Cloud (Workload Identity Federation)
+        if: inputs.db_only != true
         uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ vars.GCP_DEPLOYER_SA }}
 
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: uv sync --frozen
+
+      - name: Run backend tests
+        working-directory: backend
+        run: uv run pytest -q
+
+      # Runs on GitHub-hosted runners, so no VPN or local port 5432 access is needed.
+      # Uses the unpooled Neon URL, which is recommended for DDL migrations.
+      - name: Apply database migrations (main only)
+        if: github.ref == 'refs/heads/main'
+        working-directory: backend
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: uv run alembic upgrade head
+
+      # Seeding is idempotent: every manifest in backend/games/ is upserted and its descent re-imported.
+      - name: Seed games (main only)
+        if: github.ref == 'refs/heads/main'
+        working-directory: backend
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          for manifest in games/*.yaml; do
+            slug=$(basename "$manifest" .yaml)
+            echo "Seeding $slug"
+            uv run python -m seed --game "$slug"
+          done
+
       - name: Set up Cloud SDK
+        if: inputs.db_only != true
         uses: google-github-actions/setup-gcloud@v2
 
       - name: Configure Docker for Artifact Registry
+        if: inputs.db_only != true
         run: gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
 
       - name: Build and push image
+        if: inputs.db_only != true
         run: |
           IMAGE="${REGION}-docker.pkg.dev/${PROJECT_ID}/${AR_REPO}/api:${GITHUB_SHA}"
           docker build -t "$IMAGE" ./backend
@@ -43,7 +85,7 @@ jobs:
           echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
 
       - name: Deploy to production (main)
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && inputs.db_only != true
         run: |
           gcloud run deploy "$SERVICE" \
             --image "$IMAGE" \
@@ -51,7 +93,7 @@ jobs:
             --quiet
 
       - name: Deploy preview revision (other branches, no traffic)
-        if: github.ref != 'refs/heads/main'
+        if: github.ref != 'refs/heads/main' && inputs.db_only != true
         run: |
           # Lowercase, replace anything not [a-z0-9] with '-', trim to 40 chars.
           SAFE_BRANCH=$(echo "$GITHUB_REF_NAME" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9' '-' | cut -c1-40 | sed 's/-*$//')

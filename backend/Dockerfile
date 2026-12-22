@@ -14,6 +14,7 @@ ENV UV_COMPILE_BYTECODE=1 \
 COPY pyproject.toml uv.lock .python-version ./
 RUN uv sync --frozen --no-dev --no-install-project
 
-COPY main.py ./
+# Application code, Alembic migrations, and game manifests. .dockerignore excludes .venv and caches.
+COPY . ./
 
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8080"]

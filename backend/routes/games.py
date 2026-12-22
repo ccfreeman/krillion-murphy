@@ -1,0 +1,113 @@
+"""Game-agnostic routes. Every endpoint is scoped by `{game_slug}`."""
+
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from db import get_session
+from orm import Descent, Game, Question
+from schemas import (
+    DescentResponse,
+    GameConfig,
+    GameSummary,
+    PublicQuestion,
+    ScoreRequest,
+    ScoreResponse,
+)
+from services.scoring import Grading, is_repeated_past_life_answer, score_depth, tier_for_depth
+
+router = APIRouter(prefix="/api/games", tags=["games"])
+
+SessionDep = Annotated[Session, Depends(get_session)]
+
+
+def _active_game(session: Session, game_slug: str) -> Game:
+    game = session.get(Game, game_slug)
+    if game is None or not game.is_active:
+        raise HTTPException(status_code=404, detail=f"Unknown game '{game_slug}'")
+    return game
+
+
+@router.get("", response_model=list[GameSummary])
+def list_games(session: SessionDep) -> list[GameSummary]:
+    games = session.scalars(select(Game).where(Game.is_active.is_(True)).order_by(Game.slug))
+    return [GameSummary(slug=g.slug, title=g.title, creature_name=g.creature_name) for g in games]
+
+
+@router.get("/{game_slug}/config", response_model=GameConfig)
+def get_config(game_slug: str, session: SessionDep) -> GameConfig:
+    game = _active_game(session, game_slug)
+    return GameConfig(
+        slug=game.slug,
+        title=game.title,
+        creature_name=game.creature_name,
+        theme_config=game.theme_config,
+    )
+
+
+@router.get("/{game_slug}/descent/today", response_model=DescentResponse)
+def get_today_descent(game_slug: str, session: SessionDep) -> DescentResponse:
+    _active_game(session, game_slug)
+    descent = session.scalars(
+        select(Descent)
+        .where(Descent.game_slug == game_slug, Descent.status == "published")
+        .order_by(Descent.descent_date.desc())
+        .limit(1)
+    ).one_or_none()
+    if descent is None:
+        raise HTTPException(status_code=404, detail=f"No published descent for '{game_slug}'")
+
+    return DescentResponse(
+        descent_id=descent.descent_key,
+        questions=[
+            PublicQuestion(
+                id=q.question_key,
+                depth=q.depth_tier,
+                difficulty=q.difficulty,
+                prompt=q.prompt,
+                hint=q.hint,
+            )
+            for q in descent.questions
+        ],
+    )
+
+
+@router.post("/{game_slug}/score", response_model=ScoreResponse)
+def score(game_slug: str, body: ScoreRequest, session: SessionDep) -> ScoreResponse:
+    game = _active_game(session, game_slug)
+    # A question only exists under the game that owns it, so a cross-game id is a 404.
+    question = session.scalars(
+        select(Question)
+        .join(Descent, Question.descent_id == Descent.id)
+        .where(Question.game_slug == game_slug, Question.question_key == body.question_id)
+        .order_by(Descent.descent_date.desc())
+        .limit(1)
+    ).one_or_none()
+    if question is None:
+        raise HTTPException(status_code=404, detail=f"Unknown question '{body.question_id}' for '{game_slug}'")
+
+    grading = Grading(
+        canonical_answer=question.canonical_answer,
+        aliases=list(question.aliases),
+        anchors=[anchor.text for anchor in question.anchors],
+    )
+    depth_gained_m = score_depth(grading, body.guess)
+    insight_tier = tier_for_depth(depth_gained_m)
+
+    creature = game.theme_config["creatures"][question.depth_tier]
+    if body.timed_out and depth_gained_m == 0:
+        flavor_text = creature["timeout_reaction"]
+    else:
+        flavor_text = creature["reactions"][insight_tier]
+
+    return ScoreResponse(
+        question_id=question.question_key,
+        guess=body.guess,
+        depth_gained_m=depth_gained_m,
+        insight_tier=insight_tier,
+        flavor_text=flavor_text,
+        timed_out=body.timed_out,
+        repeated_past_life_answer=is_repeated_past_life_answer(body.guess, body.prior_guesses),
+    )

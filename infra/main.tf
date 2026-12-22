@@ -7,6 +7,7 @@ locals {
     "iamcredentials.googleapis.com",
     "sts.googleapis.com",
     "serviceusage.googleapis.com",
+    "secretmanager.googleapis.com",
   ]
 
   terraform_project_roles = [
@@ -16,6 +17,7 @@ locals {
     "roles/iam.serviceAccountAdmin",
     "roles/iam.workloadIdentityPoolAdmin",
     "roles/serviceusage.serviceUsageAdmin",
+    "roles/secretmanager.admin",
   ]
 }
 
@@ -160,6 +162,28 @@ resource "google_service_account_iam_member" "terraform_wif" {
 }
 
 # ---------------------------------------------------------------------------
+# Secret Manager (Neon Postgres connection string)
+# ---------------------------------------------------------------------------
+
+# Terraform owns the secret container and its IAM. The secret VERSION is added out-of-band
+# (see DEPLOYMENT.md) so the connection string never enters Terraform state.
+resource "google_secret_manager_secret" "database_url" {
+  secret_id = "database-url"
+
+  replication {
+    auto {}
+  }
+
+  depends_on = [google_project_service.apis]
+}
+
+resource "google_secret_manager_secret_iam_member" "runtime_database_url" {
+  secret_id = google_secret_manager_secret.database_url.id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${google_service_account.runtime.email}"
+}
+
+# ---------------------------------------------------------------------------
 # Cloud Run
 # ---------------------------------------------------------------------------
 
@@ -187,6 +211,16 @@ resource "google_cloud_run_v2_service" "api" {
       env {
         name  = "ALLOWED_ORIGINS"
         value = var.allowed_origins
+      }
+
+      env {
+        name = "DATABASE_URL"
+        value_source {
+          secret_key_ref {
+            secret  = google_secret_manager_secret.database_url.secret_id
+            version = "latest"
+          }
+        }
       }
 
       liveness_probe {
