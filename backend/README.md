@@ -29,11 +29,4 @@ docker run -p 8080:8080 krillion-murphy-api
 
 ## Deploy (Cloud Run + Cloud Build trigger)
 
-Deploys are driven by a Cloud Run continuous-deployment trigger on `main`:
-
-- Build type: Dockerfile
-- Dockerfile path: `backend/Dockerfile`
-- Build context: `backend`
-- Service: `krillion-murphy-api`, unauthenticated invocations allowed, `min-instances=0`, `max-instances=2`
-
-The frontend reads the base URL from `VITE_API_BASE_URL`.
+Deploys are driven by a Cloud Build trigger on `main`. See [`DEPLOYMENT.md`](../DEPLOYMENT.md) for the full GCP setup, IAM roles, and CI/CD flow.
