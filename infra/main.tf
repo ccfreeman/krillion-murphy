@@ -104,10 +104,10 @@ resource "google_project_iam_member" "terraform" {
   member   = "serviceAccount:${google_service_account.terraform.email}"
 }
 
-# Terraform needs to read/write state objects in the bucket.
+# Terraform reads and writes state objects, and must read the bucket's IAM policy to refresh this binding.
 resource "google_storage_bucket_iam_member" "terraform_state" {
   bucket = var.tf_state_bucket
-  role   = "roles/storage.objectAdmin"
+  role   = "roles/storage.admin"
   member = "serviceAccount:${google_service_account.terraform.email}"
 }
 
