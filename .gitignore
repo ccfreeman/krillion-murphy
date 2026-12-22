@@ -4,3 +4,7 @@ dist
 *.log
 .vite/
 *.tsbuildinfo
+docs/
+.venv/
+__pycache__/
+*.pyc
