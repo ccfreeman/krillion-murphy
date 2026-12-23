@@ -4,7 +4,17 @@ import uuid
 from datetime import date
 from typing import Any
 
-from sqlalchemy import JSON, Boolean, Date, ForeignKey, Integer, Text, UniqueConstraint, Index, Uuid
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    Date,
+    ForeignKey,
+    Index,
+    Integer,
+    Text,
+    UniqueConstraint,
+    Uuid,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
@@ -42,7 +52,7 @@ class Descent(Base):
     descent_date: Mapped[date] = mapped_column(Date)
     status: Mapped[str] = mapped_column(Text, default="published")
 
-    questions: Mapped[list["Question"]] = relationship(
+    questions: Mapped[list[Question]] = relationship(
         back_populates="descent", cascade="all, delete-orphan", order_by="Question.position"
     )
 
@@ -68,7 +78,7 @@ class Question(Base):
     position: Mapped[int] = mapped_column(Integer)
 
     descent: Mapped[Descent] = relationship(back_populates="questions")
-    anchors: Mapped[list["QuestionAnchor"]] = relationship(
+    anchors: Mapped[list[QuestionAnchor]] = relationship(
         back_populates="question", cascade="all, delete-orphan"
     )
 

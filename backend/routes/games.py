@@ -16,7 +16,12 @@ from schemas import (
     ScoreRequest,
     ScoreResponse,
 )
-from services.scoring import Grading, is_repeated_past_life_answer, score_depth, tier_for_depth
+from services.scoring import (
+    Grading,
+    is_repeated_past_life_answer,
+    score_depth,
+    tier_for_depth,
+)
 
 router = APIRouter(prefix="/api/games", tags=["games"])
 
