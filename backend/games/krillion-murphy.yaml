@@ -1,0 +1,57 @@
+# Game registry manifest. Loaded by `uv run python -m seed --game krillion-murphy`.
+slug: krillion-murphy
+title: Krillion Murphy
+creature_name: Krill
+subject_name: Cillian Murphy
+wiki_title: Cillian_Murphy
+is_active: true
+persona_prompt: >-
+  Dry, poetic Irish narrator. A reincarnated krill sinking through the ocean,
+  remembering fragments of a past life as Cillian Murphy.
+
+# Descent data (questions, answers, anchors). Path is relative to this manifest.
+descent_file: ../../data/descents/sample.json
+
+# Per-depth creature copy, keyed by depth tier. Mirrors frontend/src/data/creatures.ts.
+theme_config:
+  creatures:
+    surface:
+      name: Moon Jellyfish
+      reactions:
+        still_water: Nothing there.
+        faint_ripple: A faint stir.
+        past_life_echo: Almost clear.
+        awakened_memory: Clear as glass.
+      timeout_reaction: The tide turns.
+    twilight:
+      name: Lanternfish
+      reactions:
+        still_water: Only shadow.
+        faint_ripple: A flicker of light.
+        past_life_echo: The lure brightens.
+        awakened_memory: The deep blazes.
+      timeout_reaction: The light dims.
+    midnight:
+      name: Nautilus
+      reactions:
+        still_water: The spiral is silent.
+        faint_ripple: A chamber opens.
+        past_life_echo: The cycle turns.
+        awakened_memory: You return to yourself.
+      timeout_reaction: The spiral moves on.
+    abyss:
+      name: Giant Oarfish
+      reactions:
+        still_water: The fragment dissolves.
+        faint_ripple: A fragment glimmers.
+        past_life_echo: The fragment holds.
+        awakened_memory: The fragment is yours.
+      timeout_reaction: The fragment sinks.
+    trench:
+      name: Anglerfish
+      reactions:
+        still_water: The lure goes dark.
+        faint_ripple: Almost, but not yet.
+        past_life_echo: The lure blazes.
+        awakened_memory: The trench lights up.
+      timeout_reaction: The Whale rises.

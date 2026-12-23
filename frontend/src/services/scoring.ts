@@ -1,4 +1,4 @@
-import { MAX_ROUND_DEPTH_M, SCORING_LATENCY_MS } from '../config/game';
+import { API_BASE_URL, MAX_ROUND_DEPTH_M, SCORING_LATENCY_MS } from '../config/game';
 import { CREATURES } from '../data/creatures';
 import type { FullQuestion, InsightTier, ScoreResult } from '../types/game';
 import { normalizeAnswer } from '../utils/normalize';
@@ -10,17 +10,46 @@ const METERS_PER_ANCHOR = 600;
 const PARTIAL_DEPTH_CAP_M = 1800;
 
 /**
- * Mock scorer. Runs entirely in the browser for the POC.
- *
- * TODO(backend): replace the body with
- *   fetch(`${API_BASE_URL}/api/score`, { method: 'POST', body: JSON.stringify({ questionId, guess, timedOut }) })
- * Prior-life guesses will then be matched server-side, keyed by user/session.
+ * Scores one answer. With API_BASE_URL set, grading happens on the backend
+ * (POST /api/games/{gameSlug}/score). Otherwise the in-browser mock scorer runs
+ * against the bundled descent (offline mode).
  */
 export async function scoreAnswer(
+  gameSlug: string,
   questionId: string,
   guess: string,
   priorGuesses: string[],
   timedOut = false,
+): Promise<ScoreResult> {
+  if (API_BASE_URL) {
+    return scoreRemotely(gameSlug, questionId, guess, priorGuesses, timedOut);
+  }
+  return scoreLocally(questionId, guess, priorGuesses, timedOut);
+}
+
+async function scoreRemotely(
+  gameSlug: string,
+  questionId: string,
+  guess: string,
+  priorGuesses: string[],
+  timedOut: boolean,
+): Promise<ScoreResult> {
+  const response = await fetch(`${API_BASE_URL}/api/games/${encodeURIComponent(gameSlug)}/score`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ questionId, guess, priorGuesses, timedOut }),
+  });
+  if (!response.ok) {
+    throw new Error(`Scoring failed: ${response.status}`);
+  }
+  return (await response.json()) as ScoreResult;
+}
+
+async function scoreLocally(
+  questionId: string,
+  guess: string,
+  priorGuesses: string[],
+  timedOut: boolean,
 ): Promise<ScoreResult> {
   await new Promise((resolve) => setTimeout(resolve, SCORING_LATENCY_MS));
 

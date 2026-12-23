@@ -8,21 +8,17 @@ import { QuestionOverlay } from './components/QuestionOverlay';
 import { StartScreen } from './components/StartScreen';
 import { WhaleApproach } from './components/WhaleApproach';
 import { WhaleEnding } from './components/WhaleEnding';
-import { CREATURE_ENTRANCE_MS, CREATURE_EXIT_MS, MAX_ROUND_DEPTH_M } from './config/game';
+import { CREATURE_ENTRANCE_MS, CREATURE_EXIT_MS, DEFAULT_GAME_SLUG, MAX_ROUND_DEPTH_M } from './config/game';
 import { CREATURES } from './data/creatures';
 import { useNow } from './hooks/useNow';
 import { useVisualViewport } from './hooks/useVisualViewport';
-import { getDescent, getPublicQuestions } from './services/descent';
+import { fetchTodayDescent, type TodayDescent } from './services/descent';
 import { completeLife, loadState, saveState, type StoredState } from './services/persistence';
 import { scoreAnswer } from './services/scoring';
 import type { GamePhase, LifeRecord, RoundStage, ScoreResult } from './types/game';
 import { DEPTH_TIERS } from './types/game';
 import { assertNever } from './utils/exhaustive';
 
-const DESCENT_ID = getDescent().descentId;
-const QUESTIONS = getPublicQuestions();
-const LAST_INDEX = QUESTIONS.length - 1;
-const MAX_LIFE_DEPTH_M = QUESTIONS.length * MAX_ROUND_DEPTH_M;
 const DEPTH_BANDS = DEPTH_TIERS.length;
 
 export function App() {
@@ -41,6 +37,30 @@ export function App() {
   const [failedDraft, setFailedDraft] = useState('');
   const [overlayAttempt, setOverlayAttempt] = useState(0);
   const [submitError, setSubmitError] = useState<string | null>(null);
+
+  // Today's descent is fetched from the backend on mount (or read from the bundled sample offline).
+  const [descent, setDescent] = useState<TodayDescent | null>(null);
+  const [descentError, setDescentError] = useState<string | null>(null);
+  const [descentAttempt, setDescentAttempt] = useState(0);
+  useEffect(() => {
+    let cancelled = false;
+    setDescentError(null);
+    fetchTodayDescent(DEFAULT_GAME_SLUG)
+      .then((loaded) => {
+        if (!cancelled) setDescent(loaded);
+      })
+      .catch(() => {
+        if (!cancelled) setDescentError('The waters are too murky to read. Try again.');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [descentAttempt]);
+
+  const DESCENT_ID = descent?.descentId ?? '';
+  const QUESTIONS = descent?.questions ?? [];
+  const LAST_INDEX = QUESTIONS.length - 1;
+  const MAX_LIFE_DEPTH_M = QUESTIONS.length * MAX_ROUND_DEPTH_M;
 
   // Vertical center of the open-water slot above the bottom card, measured relative to <main>.
   const mainRef = useRef<HTMLElement>(null);
@@ -107,6 +127,7 @@ export function App() {
   const activeTier = phase === 'playing' ? DEPTH_TIERS[roundIndex] : null;
 
   const startDescent = () => {
+    if (!descent) return;
     setResults([]);
     setFailedDraft('');
     setSubmitError(null);
@@ -122,7 +143,7 @@ export function App() {
     setSubmitError(null);
     try {
       const prior = store.pastAnswersByQuestion[question.id] ?? [];
-      const result = await scoreAnswer(question.id, guess, prior, timedOut);
+      const result = await scoreAnswer(DEFAULT_GAME_SLUG, question.id, guess, prior, timedOut);
       setResults((previous) => [...previous, result]);
       setStage('feedback');
     } catch {
@@ -210,6 +231,26 @@ export function App() {
   function renderPhase() {
     switch (phase) {
       case 'intro':
+        if (!descent) {
+          return (
+            <div className="shrink-0 flex w-full flex-col items-center gap-3 px-3 pb-5 text-center text-sm text-slate-200 sm:px-6 sm:pb-8">
+              {descentError ? (
+                <>
+                  <p>{descentError}</p>
+                  <button
+                    type="button"
+                    className="rounded border border-slate-400 px-4 py-2"
+                    onClick={() => setDescentAttempt((count) => count + 1)}
+                  >
+                    Try again
+                  </button>
+                </>
+              ) : (
+                <p>Gathering the currents...</p>
+              )}
+            </div>
+          );
+        }
         return (
           <div className="shrink-0 flex w-full justify-center px-3 pb-5 sm:px-6 sm:pb-8">
             <StartScreen

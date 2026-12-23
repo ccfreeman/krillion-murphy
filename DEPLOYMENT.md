@@ -138,7 +138,38 @@ terraform import google_cloud_run_v2_service.api \
 
 ---
 
+## Database (Neon Postgres)
+
+- **Project**: Neon project `calm-sky-94432233` (one shared database for every game; rows are tenanted by `game_slug`).
+- **Schema**: owned by Alembic in `backend/alembic/`. Apply with `cd backend && DATABASE_URL=... uv run alembic upgrade head`.
+- **Runtime**: Cloud Run reads `DATABASE_URL` from Secret Manager secret `database-url` (`value_source`, version `latest`). Terraform manages the secret and its IAM, but not the value.
+- **CI**: `deploy-backend.yml` runs on GitHub-hosted runners, so migrations and seeding work without VPN access or local port-5432 connectivity to Neon. On every push to `main` touching `backend/**` or `data/descents/**` it runs:
+  1. `pytest`
+  2. `alembic upgrade head`
+  3. `seed --game <slug>` for each manifest in `backend/games/`
+  4. Docker build and Cloud Run deploy
+
+  Migrations and seeding run only on `main`, so preview branches never touch production data.
+- **DB-only runs**: trigger `Deploy Backend` manually with `db_only: true` to run tests, migrations, and seeding without rebuilding or redeploying Cloud Run. This only applies migrations and seeds on `main`.
+- **Seeding**: idempotent. Each run upserts the game row and replaces that descent's questions from `data/descents/*.json`.
+- **Local runs (optional)**: `cd backend && DATABASE_URL=... uv run alembic upgrade head && uv run python -m seed --game krillion-murphy`. These need direct access to Neon on port 5432, which corporate VPNs often block.
+- **Which URL goes where**:
+  - GitHub secret `DATABASE_URL`: the **unpooled** Neon URL (`DATABASE_URL_UNPOOLED` in `.env.local` at the repo root). Recommended for DDL migrations.
+  - GCP Secret Manager `database-url`: the **pooled** URL (`DATABASE_URL`). Cloud Run runtime connections go through the pooler.
+
+### Bootstrap order for the secret (one-time)
+
+Cloud Run cannot start a revision that references a secret with no versions, so do this before the first apply that adds `DATABASE_URL`:
+
+1. Create the secret container: `cd infra && terraform apply -target=google_secret_manager_secret.database_url -target=google_secret_manager_secret_iam_member.runtime_database_url -var=...` (same vars as the bootstrap apply).
+2. Add the connection string as a version (use the **pooled or direct** Neon URL with `sslmode=require`; do not paste it in chat or commit it):
+   ```bash
+   printf '%s' "$NEON_DATABASE_URL" | gcloud secrets versions add database-url --data-file=-
+   ```
+3. Run the full `terraform apply`.
+4. Add the **unpooled** URL as the `DATABASE_URL` **GitHub Actions secret** (Settings → Secrets and variables → Actions → Secrets).
+5. Run `Deploy Backend` manually with `db_only: true` on `main` to apply migrations and seed `krillion-murphy`. Then check the run logs and `<service_url>/api/games`.
+
 ## Planned Additions
 
-- **Database & migrations**: Postgres (Neon or Cloud SQL) + versioned schema migrations, managed in `infra/` and `backend/migrations/`.
-- **Scraper**: Scheduled Cloud Run Job (`scraper/`).
+- **Scraper**: Scheduled Cloud Run Job (`scraper/`) that drafts tiered questions per game. Not started.

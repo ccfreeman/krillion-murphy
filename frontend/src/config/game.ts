@@ -29,8 +29,14 @@ export const MAX_ROUND_DEPTH_M = 2000;
 /** Simulated latency for the mock scorer so loading states get exercised. */
 export const SCORING_LATENCY_MS = 200;
 
-/** Backend base URL for the future Cloud Run scoring service. Empty = same origin. */
+/**
+ * Backend base URL for the Cloud Run API. Empty = offline mode: the bundled descent and
+ * the in-browser mock scorer are used instead.
+ */
 export const API_BASE_URL: string = import.meta.env.VITE_API_BASE_URL ?? '';
+
+/** Game the frontend plays. Must match a slug in backend/games/. */
+export const DEFAULT_GAME_SLUG = 'krillion-murphy';
 
 export const STORAGE_KEY = 'krillion-murphy:v1';
 
