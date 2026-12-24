@@ -18,6 +18,7 @@ locals {
     "roles/iam.workloadIdentityPoolAdmin",
     "roles/serviceusage.serviceUsageAdmin",
     "roles/secretmanager.admin",
+    "roles/storage.admin",
   ]
 }
 
@@ -42,6 +43,20 @@ resource "google_artifact_registry_repository" "api" {
   repository_id = "krillion-murphy"
   format        = "DOCKER"
   description   = "Docker images for the Krillion Murphy backend"
+
+  depends_on = [google_project_service.apis]
+}
+
+# ---------------------------------------------------------------------------
+# Model bucket (fastembed ONNX cache, mirrored from Hugging Face)
+# ---------------------------------------------------------------------------
+
+# Holds gs://<project>-models/fastembed/. Populated by model-sync.yml, read by deploy-backend.yml.
+resource "google_storage_bucket" "models" {
+  name                        = "${var.project_id}-models"
+  location                    = var.region
+  uniform_bucket_level_access = true
+  force_destroy               = false
 
   depends_on = [google_project_service.apis]
 }
@@ -90,6 +105,13 @@ resource "google_cloud_run_v2_service_iam_member" "deployer_run_developer" {
   name     = google_cloud_run_v2_service.api.name
   role     = "roles/run.developer"
   member   = "serviceAccount:${google_service_account.deployer.email}"
+}
+
+# Deployer reads the model cache during seeding and image builds, and uploads it in model-sync.yml.
+resource "google_storage_bucket_iam_member" "deployer_models" {
+  bucket = google_storage_bucket.models.name
+  role   = "roles/storage.objectAdmin"
+  member = "serviceAccount:${google_service_account.deployer.email}"
 }
 
 # Deployer may attach the runtime SA to the Cloud Run service (actAs).
@@ -196,6 +218,9 @@ resource "google_cloud_run_v2_service" "api" {
   template {
     service_account = google_service_account.runtime.email
 
+    # Modest concurrency per instance so ONNX Runtime memory stays within the container limit.
+    max_instance_request_concurrency = 20
+
     scaling {
       min_instance_count = 0
       max_instance_count = 2
@@ -206,6 +231,14 @@ resource "google_cloud_run_v2_service" "api" {
 
       ports {
         container_port = 8080
+      }
+
+      # ONNX Runtime (fastembed) needs headroom beyond the Python baseline.
+      resources {
+        limits = {
+          cpu    = "1"
+          memory = "1Gi"
+        }
       }
 
       env {

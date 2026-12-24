@@ -10,6 +10,7 @@
       "canonicalAnswer": "Cork",
       "aliases": ["cork city", "county cork", "douglas"],
       "anchors": ["ireland", "irish", "cork", "munster", "douglas"],
+      "decoys": ["Dublin", "Belfast", "Galway"],
       "hint": "Southern Ireland."
     },
     {
@@ -21,6 +22,7 @@
       "canonicalAnswer": "28 Days Later",
       "aliases": ["twenty eight days later", "28 days later"],
       "anchors": ["danny boyle", "zombie", "zombies", "infected", "london", "jim"],
+      "decoys": ["28 Weeks Later", "Dawn of the Dead", "Shaun of the Dead"],
       "hint": "Count the days."
     },
     {
@@ -32,6 +34,7 @@
       "canonicalAnswer": "Tommy Shelby",
       "aliases": ["tommy", "thomas shelby", "shelby"],
       "anchors": ["peaky blinders", "birmingham", "shelby", "gang", "flat cap", "arthur"],
+      "decoys": ["Arthur Shelby", "Alfie Solomons", "John Shelby"],
       "hint": "Leader of the Shelby family."
     },
     {
@@ -43,6 +46,7 @@
       "canonicalAnswer": "J. Robert Oppenheimer",
       "aliases": ["robert oppenheimer", "oppenheimer", "j robert oppenheimer"],
       "anchors": ["nolan", "atomic bomb", "los alamos", "manhattan project", "physicist", "destroyer of worlds"],
+      "decoys": ["Albert Einstein", "Richard Feynman", "Niels Bohr"],
       "hint": "Directed by Christopher Nolan."
     },
     {
@@ -54,6 +58,7 @@
       "canonicalAnswer": "Small Things Like These",
       "aliases": ["small things like these film"],
       "anchors": ["claire keegan", "bill furlong", "coal", "convent", "new ross", "ireland"],
+      "decoys": ["Brooklyn", "The Banshees of Inisherin", "Disco Boy"],
       "hint": "Based on a Claire Keegan novella."
     }
   ]

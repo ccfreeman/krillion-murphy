@@ -170,6 +170,20 @@ Cloud Run cannot start a revision that references a secret with no versions, so 
 4. Add the **unpooled** URL as the `DATABASE_URL` **GitHub Actions secret** (Settings → Secrets and variables → Actions → Secrets).
 5. Run `Deploy Backend` manually with `db_only: true` on `main` to apply migrations and seed `krillion-murphy`. Then check the run logs and `<service_url>/api/games`.
 
+## Embedding model (fastembed ONNX, GCS mirror)
+
+Semantic scoring uses `BAAI/bge-small-en-v1.5` (384-dim) through `fastembed`. Hugging Face blocks some networks, so the model is mirrored into GCS, and nothing else downloads it.
+
+- **Bucket**: `gs://<project>-models` (Terraform: `google_storage_bucket.models`). Model files live under `fastembed/`.
+- **Mirror (one-time, manual)**: run **Model Sync** (`model-sync.yml`) from the Actions tab. It downloads the model from Hugging Face, checks for 384-dim output, and uploads the cache with `gcloud storage rsync`. Rerun it only if the model changes.
+- **Deploy**: `deploy-backend.yml` runs `gcloud storage rsync` to fetch the cache into `backend/model_cache/` before seeding and before `docker build`. The Dockerfile copies that directory to `/opt/fastembed_cache`. Seeding and Cloud Run both run with `FASTEMBED_LOCAL_ONLY=1`, so neither contacts Hugging Face.
+- **Local dev (optional, behind VPN)**: fetch the cache from GCS, then point fastembed at it:
+  ```bash
+  gcloud storage rsync --recursive gs://<project>-models/fastembed ~/.cache/fastembed
+  export FASTEMBED_CACHE_PATH=~/.cache/fastembed FASTEMBED_LOCAL_ONLY=1
+  ```
+  `backend/model_cache/` is git-ignored, so a local copy there is never committed.
+
 ## Planned Additions
 
 - **Scraper**: Scheduled Cloud Run Job (`scraper/`) that drafts tiered questions per game. Not started.

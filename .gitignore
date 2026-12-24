@@ -15,6 +15,9 @@ __pycache__/
 crash.log
 tfplan
 
+# Embedding model cache mirrored from GCS (large binaries, never committed)
+backend/model_cache/
+
 # Neon CLI project link and local secrets
 .neon
 .env

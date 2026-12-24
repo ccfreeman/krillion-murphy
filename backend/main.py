@@ -1,13 +1,26 @@
 import os
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from routes.games import router as games_router
+from services.embeddings import get_embedder
 
 DEFAULT_ALLOWED_ORIGINS = "http://localhost:5173"
 
-app = FastAPI(title="Krillion Murphy API")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    # Load the ONNX model before serving traffic so the first guess doesn't pay the cold-start cost.
+    # Tests set EMBEDDER_WARMUP=0 and inject a fake embedder instead.
+    if os.environ.get("EMBEDDER_WARMUP", "1") == "1":
+        get_embedder().embed_one("warmup")
+    yield
+
+
+app = FastAPI(title="Krillion Murphy API", lifespan=lifespan)
 
 allowed_origins = [
     origin.strip()
