@@ -16,16 +16,19 @@ from schemas import (
     ScoreRequest,
     ScoreResponse,
 )
+from services.embeddings import Embedder, get_embedder
 from services.scoring import (
+    BUCKET_DECOY,
+    BUCKET_NEAR_MISS,
     Grading,
     is_repeated_past_life_answer,
-    score_depth,
-    tier_for_depth,
+    score_guess,
 )
 
 router = APIRouter(prefix="/api/games", tags=["games"])
 
 SessionDep = Annotated[Session, Depends(get_session)]
+EmbedderDep = Annotated[Embedder, Depends(get_embedder)]
 
 
 def _active_game(session: Session, game_slug: str) -> Game:
@@ -80,7 +83,12 @@ def get_today_descent(game_slug: str, session: SessionDep) -> DescentResponse:
 
 
 @router.post("/{game_slug}/score", response_model=ScoreResponse)
-def score(game_slug: str, body: ScoreRequest, session: SessionDep) -> ScoreResponse:
+def score(
+    game_slug: str,
+    body: ScoreRequest,
+    session: SessionDep,
+    embedder: EmbedderDep,
+) -> ScoreResponse:
     game = _active_game(session, game_slug)
     # A question only exists under the game that owns it, so a cross-game id is a 404.
     question = session.scalars(
@@ -96,10 +104,15 @@ def score(game_slug: str, body: ScoreRequest, session: SessionDep) -> ScoreRespo
     grading = Grading(
         canonical_answer=question.canonical_answer,
         aliases=list(question.aliases),
-        anchors=[anchor.text for anchor in question.anchors],
+        anchors=[a.text for a in question.anchors if a.anchor_type == BUCKET_NEAR_MISS],
+        decoys=[a.text for a in question.anchors if a.anchor_type == BUCKET_DECOY],
     )
-    depth_gained_m = score_depth(grading, body.guess)
-    insight_tier = tier_for_depth(depth_gained_m)
+    anchor_vectors = [
+        (a.anchor_type, list(a.embedding)) for a in question.anchors if a.embedding is not None
+    ]
+    outcome = score_guess(grading, body.guess, anchor_vectors, embedder.embed_one)
+    depth_gained_m = outcome.depth_gained_m
+    insight_tier = outcome.insight_tier
 
     creature = game.theme_config["creatures"][question.depth_tier]
     if body.timed_out and depth_gained_m == 0:

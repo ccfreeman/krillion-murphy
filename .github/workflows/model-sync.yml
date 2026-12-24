@@ -1,0 +1,56 @@
+name: Model Sync
+
+# Mirrors the fastembed ONNX model from Hugging Face into GCS. Run manually, and only when the
+# model changes. Downstream builds and seeds read from the bucket, so they never reach Hugging Face.
+on:
+  workflow_dispatch:
+
+env:
+  PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+  MODEL_CACHE: ${{ github.workspace }}/backend/model_cache
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud (Workload Identity Federation)
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOYER_SA }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: uv sync --frozen
+
+      # Downloads from Hugging Face into MODEL_CACHE, then checks that the model yields 384-dim vectors.
+      - name: Download model from Hugging Face
+        working-directory: backend
+        env:
+          FASTEMBED_CACHE_PATH: ${{ env.MODEL_CACHE }}
+          FASTEMBED_LOCAL_ONLY: "0"
+        run: |
+          uv run python -c "
+          from services.embeddings import EMBEDDING_DIMENSIONS, FastEmbedder
+          vector = FastEmbedder().embed_one('ireland')
+          assert len(vector) == EMBEDDING_DIMENSIONS, len(vector)
+          print(f'Model OK: {len(vector)}-dim')
+          "
+
+      - name: Upload model cache to GCS
+        run: |
+          gcloud storage rsync --recursive --delete-unmatched-destination-objects \
+            "${MODEL_CACHE}" "gs://${PROJECT_ID}-models/fastembed"

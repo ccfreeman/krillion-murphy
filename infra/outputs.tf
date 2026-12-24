@@ -22,3 +22,8 @@ output "terraform_sa_email" {
   description = "Set as the GCP_TERRAFORM_SA repo variable."
   value       = google_service_account.terraform.email
 }
+
+output "models_bucket_name" {
+  description = "GCS bucket holding the fastembed model cache under fastembed/."
+  value       = google_storage_bucket.models.name
+}

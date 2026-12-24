@@ -4,6 +4,7 @@ import uuid
 from datetime import date
 from typing import Any
 
+from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     JSON,
     Boolean,
@@ -20,6 +21,10 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 # JSONB in Postgres (Neon); plain JSON elsewhere so tests can run on SQLite.
 JsonType = JSON().with_variant(JSONB(), "postgresql")
+
+EMBEDDING_DIMENSIONS = 384
+# pgvector on Postgres (Neon); plain JSON on SQLite so tests can run in-memory.
+EMBEDDING_TYPE = Vector(EMBEDDING_DIMENSIONS).with_variant(JSON(), "sqlite")
 
 
 class Base(DeclarativeBase):
@@ -84,13 +89,22 @@ class Question(Base):
 
 
 class QuestionAnchor(Base):
-    """Phrases that earn partial depth. `anchor_type` leaves room for 'near_miss' / 'decoy' / embeddings later."""
+    """A phrase in one of three semantic buckets: 'exact', 'near_miss', or 'decoy'.
+
+    `embedding` holds the vector for `text`, produced by the model named in `embedding_model`.
+    """
 
     __tablename__ = "question_anchors"
+    __table_args__ = (
+        UniqueConstraint("question_id", "anchor_type", "text", name="uq_question_anchors_question_type_text"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     question_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("questions.id", ondelete="CASCADE"))
-    anchor_type: Mapped[str] = mapped_column(Text, default="anchor")
+    anchor_type: Mapped[str] = mapped_column(Text, default="near_miss")
     text: Mapped[str] = mapped_column(Text)
+    # Plain JSON on SQLite (tests); pgvector on Postgres (Neon).
+    embedding: Mapped[list[float] | None] = mapped_column(EMBEDDING_TYPE, nullable=True)
+    embedding_model: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     question: Mapped[Question] = relationship(back_populates="anchors")
