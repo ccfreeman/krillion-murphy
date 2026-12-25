@@ -16,7 +16,9 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from typing import Literal
 
-InsightTier = Literal["still_water", "faint_ripple", "past_life_echo", "awakened_memory"]
+InsightTier = Literal[
+    "still_water", "faint_ripple", "past_life_echo", "awakened_memory"
+]
 
 MAX_ROUND_DEPTH_M = 2000
 PARTIAL_DEPTH_CAP_M = 1800
@@ -27,7 +29,9 @@ PAST_LIFE_ECHO_THRESHOLD_M = 1200
 NOISE_FLOOR_SIMILARITY = 0.55  # at or below this, a guess earns nothing.
 PARTIAL_CEILING_SIMILARITY = 0.88  # reaches PARTIAL_DEPTH_CAP_M.
 SEMANTIC_EXACT_SIMILARITY = 0.93  # an exact-bucket match this strong earns full depth.
-DECOY_MARGIN = 0.03  # a decoy within this margin of the best positive bucket is a red herring.
+DECOY_MARGIN = (
+    0.03  # a decoy within this margin of the best positive bucket is a red herring.
+)
 DEPTH_STEP_M = 100
 
 BUCKET_EXACT = "exact"
@@ -84,12 +88,18 @@ def cosine_similarity(a: list[float], b: list[float]) -> float:
     return dot / norm if norm else 0.0
 
 
-def bucket_scores(query: list[float], anchor_vectors: Iterable[AnchorVector]) -> BucketScores:
+def bucket_scores(
+    query: list[float], anchor_vectors: Iterable[AnchorVector]
+) -> BucketScores:
     best = {BUCKET_EXACT: 0.0, BUCKET_NEAR_MISS: 0.0, BUCKET_DECOY: 0.0}
     for anchor_type, vector in anchor_vectors:
         if anchor_type in best:
             best[anchor_type] = max(best[anchor_type], cosine_similarity(query, vector))
-    return BucketScores(exact=best[BUCKET_EXACT], near_miss=best[BUCKET_NEAR_MISS], decoy=best[BUCKET_DECOY])
+    return BucketScores(
+        exact=best[BUCKET_EXACT],
+        near_miss=best[BUCKET_NEAR_MISS],
+        decoy=best[BUCKET_DECOY],
+    )
 
 
 def semantic_depth(scores: BucketScores) -> int:
@@ -110,7 +120,9 @@ def semantic_depth(scores: BucketScores) -> int:
 
 def compute_depth_gain(grading: Grading, normalized_guess: str) -> int:
     """Keyword-only fallback: used when a question has no stored embeddings yet."""
-    exact_targets = {normalize_answer(text) for text in [grading.canonical_answer, *grading.aliases]}
+    exact_targets = {
+        normalize_answer(text) for text in [grading.canonical_answer, *grading.aliases]
+    }
     if normalized_guess in exact_targets:
         return MAX_ROUND_DEPTH_M
 
@@ -145,7 +157,9 @@ def score_guess(
     if not normalized:
         return ScoreOutcome(depth_gained_m=0, insight_tier="still_water")
 
-    exact_targets = {normalize_answer(text) for text in [grading.canonical_answer, *grading.aliases]}
+    exact_targets = {
+        normalize_answer(text) for text in [grading.canonical_answer, *grading.aliases]
+    }
     decoy_targets = {normalize_answer(text) for text in grading.decoys}
     if normalized in exact_targets:
         return _outcome(MAX_ROUND_DEPTH_M)

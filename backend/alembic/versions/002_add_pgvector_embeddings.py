@@ -23,8 +23,13 @@ EMBEDDING_DIMENSIONS = 384
 
 def upgrade() -> None:
     op.execute("CREATE EXTENSION IF NOT EXISTS vector")
-    op.add_column("question_anchors", sa.Column("embedding", Vector(EMBEDDING_DIMENSIONS), nullable=True))
-    op.add_column("question_anchors", sa.Column("embedding_model", sa.Text(), nullable=True))
+    op.add_column(
+        "question_anchors",
+        sa.Column("embedding", Vector(EMBEDDING_DIMENSIONS), nullable=True),
+    )
+    op.add_column(
+        "question_anchors", sa.Column("embedding_model", sa.Text(), nullable=True)
+    )
     # Legacy 'anchor' rows have no embeddings or buckets. Clear them; the seed run that follows
     # this migration in deploy-backend.yml repopulates every bucket with embeddings.
     op.execute("DELETE FROM question_anchors")
@@ -38,7 +43,9 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.drop_constraint("uq_question_anchors_question_type_text", "question_anchors", type_="unique")
+    op.drop_constraint(
+        "uq_question_anchors_question_type_text", "question_anchors", type_="unique"
+    )
     op.alter_column("question_anchors", "anchor_type", server_default="anchor")
     op.drop_column("question_anchors", "embedding_model")
     op.drop_column("question_anchors", "embedding")

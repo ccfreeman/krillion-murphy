@@ -57,7 +57,12 @@ def test_today_descent_for_game_without_data_is_404(client: TestClient):
 def test_score_exact_answer(client: TestClient):
     response = client.post(
         "/api/games/krillion-murphy/score",
-        json={"questionId": "q1", "guess": "Cork", "priorGuesses": [], "timedOut": False},
+        json={
+            "questionId": "q1",
+            "guess": "Cork",
+            "priorGuesses": [],
+            "timedOut": False,
+        },
     )
     assert response.status_code == 200
     body = response.json()

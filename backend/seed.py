@@ -1,4 +1,4 @@
-"""Idempotently load a game manifest and its descent (with embeddings) into the database.
+"""Idempotently load a game manifest, its question bank (with embeddings), and a descent into the database.
 
 Usage (from backend/):
     uv run python -m seed --game krillion-murphy
@@ -15,7 +15,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from db import get_engine
-from orm import Descent, Game, Question, QuestionAnchor
+from orm import Descent, DescentQuestion, Game, Question, QuestionAnchor
 from services.embeddings import Embedder, get_embedder
 from services.scoring import normalize_answer
 
@@ -26,7 +26,10 @@ BUCKET_EXACT = "exact"
 BUCKET_NEAR_MISS = "near_miss"
 BUCKET_DECOY = "decoy"
 
-AnchorKey = tuple[str, str, str]  # (question_key, anchor_type, text)
+DEFAULT_COOLDOWN_DAYS = 30
+
+AnchorKey = tuple[str, str]  # (anchor_type, text)
+Slot = tuple[int, str, dict[str, Any]]  # (position, level_key, question item)
 
 
 def load_manifest(slug: str) -> dict[str, Any]:
@@ -35,7 +38,9 @@ def load_manifest(slug: str) -> dict[str, Any]:
         raise FileNotFoundError(f"No manifest for game '{slug}' at {path}")
     manifest = yaml.safe_load(path.read_text(encoding="utf-8"))
     if manifest.get("slug") != slug:
-        raise ValueError(f"Manifest {path.name} declares slug {manifest.get('slug')!r}, expected {slug!r}")
+        raise ValueError(
+            f"Manifest {path.name} declares slug {manifest.get('slug')!r}, expected {slug!r}"
+        )
     return manifest
 
 
@@ -62,6 +67,11 @@ def anchor_buckets(item: dict[str, Any]) -> list[tuple[str, str]]:
 
 
 def upsert_game(session: Session, manifest: dict[str, Any]) -> None:
+    levels: list[str] = list(manifest["levels"])
+    if not levels or len(set(levels)) != len(levels):
+        raise ValueError(
+            f"Game '{manifest['slug']}' levels must be a non-empty list of unique keys"
+        )
     fields = {
         "title": manifest["title"],
         "creature_name": manifest["creature_name"],
@@ -70,6 +80,11 @@ def upsert_game(session: Session, manifest: dict[str, Any]) -> None:
         "persona_prompt": manifest["persona_prompt"],
         "theme_config": manifest["theme_config"],
         "is_active": manifest.get("is_active", True),
+        "question_cooldown_days": manifest.get(
+            "question_cooldown_days", DEFAULT_COOLDOWN_DAYS
+        ),
+        "levels": levels,
+        "difficulties": list(manifest["difficulties"]),
     }
     game = session.get(Game, manifest["slug"])
     if game is None:
@@ -79,74 +94,131 @@ def upsert_game(session: Session, manifest: dict[str, Any]) -> None:
             setattr(game, name, value)
 
 
-def collect_reusable_embeddings(row: Descent, model_name: str) -> dict[AnchorKey, list[float]]:
-    """Embeddings already stored for this descent under the same model. Unchanged text is never re-embedded."""
-    reusable: dict[AnchorKey, list[float]] = {}
-    for question in row.questions:
-        for anchor in question.anchors:
-            if anchor.embedding is not None and anchor.embedding_model == model_name:
-                key = (question.question_key, anchor.anchor_type, anchor.text)
-                reusable[key] = list(anchor.embedding)
-    return reusable
-
-
-def upsert_descent(session: Session, game_slug: str, descent: dict[str, Any], embedder: Embedder) -> None:
+def plan_slots(game: Game, descent: dict[str, Any]) -> list[Slot]:
+    """Map each question in the descent JSON to its level slot. Raises ValueError on any mismatch."""
     descent_key = descent["descentId"]
-    # Descent ids are prefixed with their ISO date, e.g. "2026-12-20-poc".
-    descent_date = date.fromisoformat(descent_key[:10])
+    items = descent["questions"]
+    if len(items) != len(game.levels):
+        raise ValueError(
+            f"Descent '{descent_key}' has {len(items)} questions; game '{game.slug}' has "
+            f"{len(game.levels)} levels and needs exactly one question per level"
+        )
+    slots: list[Slot] = []
+    for item in items:
+        # `level` is the generic name; `depth` is accepted so sample.json matches the frontend fallback.
+        level_key = item.get("level") or item.get("depth")
+        if level_key not in game.levels:
+            raise ValueError(
+                f"Question '{item['id']}' in '{descent_key}' has unknown level {level_key!r}"
+            )
+        if item["difficulty"] not in game.difficulties:
+            raise ValueError(
+                f"Question '{item['id']}' in '{descent_key}' has unknown difficulty {item['difficulty']!r}"
+            )
+        slots.append((game.levels.index(level_key), level_key, item))
+    if len({position for position, _, _ in slots}) != len(game.levels):
+        raise ValueError(f"Descent '{descent_key}' must use each level exactly once")
+    return sorted(slots, key=lambda slot: slot[0])
 
-    row = session.scalars(
-        select(Descent).where(Descent.game_slug == game_slug, Descent.descent_key == descent_key)
+
+def reusable_anchor_embeddings(
+    question: Question, model_name: str
+) -> dict[AnchorKey, list[float]]:
+    """Embeddings already stored on this question under the same model. Unchanged text is never re-embedded."""
+    return {
+        (anchor.anchor_type, anchor.text): list(anchor.embedding)
+        for anchor in question.anchors
+        if anchor.embedding is not None and anchor.embedding_model == model_name
+    }
+
+
+def upsert_question(
+    session: Session, game_slug: str, item: dict[str, Any], embedder: Embedder
+) -> Question:
+    fields = {
+        "difficulty": item["difficulty"],
+        "prompt": item["prompt"],
+        "hint": item["hint"],
+        "canonical_answer": item["canonicalAnswer"],
+        "aliases": list(item["aliases"]),
+    }
+    question = session.scalars(
+        select(Question).where(
+            Question.game_slug == game_slug, Question.question_key == item["id"]
+        )
     ).one_or_none()
-    if row is None:
-        row = Descent(game_slug=game_slug, descent_key=descent_key, descent_date=descent_date)
-        session.add(row)
+    if question is None:
+        question = Question(game_slug=game_slug, question_key=item["id"], **fields)
+        session.add(question)
         session.flush()
         reusable: dict[AnchorKey, list[float]] = {}
     else:
-        row.descent_date = descent_date
-        row.status = "published"
-        reusable = collect_reusable_embeddings(row, embedder.model_name)
-        # Replace children so re-running the seed picks up edits to the JSON.
-        row.questions.clear()
+        for name, value in fields.items():
+            setattr(question, name, value)
+        reusable = reusable_anchor_embeddings(question, embedder.model_name)
+        # Replace anchors so edits to the JSON take effect. Flush the deletes before re-inserting
+        # the same (question, type, text) rows, which the unique constraint would otherwise reject.
+        question.anchors.clear()
         session.flush()
 
-    # Embed only the anchors that are new or whose text changed. Guesses are normalized before
-    # embedding, so anchors are normalized the same way.
-    pending: list[AnchorKey] = []
-    for item in descent["questions"]:
-        for anchor_type, text in anchor_buckets(item):
-            key = (item["id"], anchor_type, text)
-            if key not in reusable:
-                pending.append(key)
+    buckets = anchor_buckets(item)
+    pending = [key for key in buckets if key not in reusable]
     if pending:
-        vectors = embedder.embed_many([normalize_answer(text) for _, _, text in pending])
+        # Guesses are normalized before embedding, so anchors are normalized the same way.
+        vectors = embedder.embed_many([normalize_answer(text) for _, text in pending])
         reusable.update(zip(pending, vectors, strict=True))
 
-    for position, item in enumerate(descent["questions"]):
-        question = Question(
-            descent_id=row.id,
-            game_slug=game_slug,
-            question_key=item["id"],
-            depth_tier=item["depth"],
-            difficulty=item["difficulty"],
-            creature_key=item["creature"],
-            prompt=item["prompt"],
-            hint=item["hint"],
-            canonical_answer=item["canonicalAnswer"],
-            aliases=list(item["aliases"]),
-            position=position,
+    question.anchors = [
+        QuestionAnchor(
+            anchor_type=anchor_type,
+            text=text,
+            embedding=reusable[(anchor_type, text)],
+            embedding_model=embedder.model_name,
         )
-        question.anchors = [
-            QuestionAnchor(
-                anchor_type=anchor_type,
-                text=text,
-                embedding=reusable[(item["id"], anchor_type, text)],
-                embedding_model=embedder.model_name,
+        for anchor_type, text in buckets
+    ]
+    return question
+
+
+def upsert_descent(
+    session: Session, game_slug: str, descent: dict[str, Any], embedder: Embedder
+) -> None:
+    game = session.get(Game, game_slug)
+    if game is None:
+        raise ValueError(f"Game '{game_slug}' must be upserted before its descents")
+    slots = plan_slots(game, descent)
+
+    descent_key = descent["descentId"]
+    # Descent ids are prefixed with their ISO date, e.g. "2026-12-20-poc".
+    descent_date = date.fromisoformat(descent_key[:10])
+    row = session.scalars(
+        select(Descent).where(
+            Descent.game_slug == game_slug, Descent.descent_key == descent_key
+        )
+    ).one_or_none()
+    if row is None:
+        row = Descent(
+            game_slug=game_slug, descent_key=descent_key, descent_date=descent_date
+        )
+        session.add(row)
+    else:
+        row.descent_date = descent_date
+        row.status = "published"
+    session.flush()
+
+    # Replace this descent's slot links only. Questions are a bank, so they are upserted, never deleted.
+    row.descent_questions.clear()
+    session.flush()
+
+    for position, level_key, item in slots:
+        question = upsert_question(session, game_slug, item, embedder)
+        session.flush()
+        row.descent_questions.append(
+            DescentQuestion(
+                question_id=question.id, position=position, level_key=level_key
             )
-            for anchor_type, text in anchor_buckets(item)
-        ]
-        session.add(question)
+        )
+    session.flush()
 
 
 def seed_game(session: Session, slug: str, embedder: Embedder | None = None) -> None:
@@ -158,8 +230,12 @@ def seed_game(session: Session, slug: str, embedder: Embedder | None = None) -> 
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Seed a game manifest and its descent into the database.")
-    parser.add_argument("--game", required=True, help="Game slug, matching backend/games/<slug>.yaml")
+    parser = argparse.ArgumentParser(
+        description="Seed a game manifest and its descent into the database."
+    )
+    parser.add_argument(
+        "--game", required=True, help="Game slug, matching backend/games/<slug>.yaml"
+    )
     args = parser.parse_args()
 
     # Schema is owned by Alembic; run `uv run alembic upgrade head` before seeding.
