@@ -1,3 +1,4 @@
+import logging
 import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -7,6 +8,9 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from routes.games import router as games_router
 from services.embeddings import get_embedder
+
+# Uvicorn only configures its own loggers; configure root so app INFO logs (e.g. score tuning) appear on Cloud Run.
+logging.basicConfig(level=logging.INFO, format="%(levelname)s:%(name)s: %(message)s")
 
 DEFAULT_ALLOWED_ORIGINS = "http://localhost:5173"
 
