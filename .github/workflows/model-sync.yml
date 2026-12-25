@@ -50,7 +50,8 @@ jobs:
           print(f'Model OK: {len(vector)}-dim')
           "
 
+      # Pack as a tarball so Hugging Face cache symlinks (snapshots -> blobs) are preserved.
       - name: Upload model cache to GCS
         run: |
-          gcloud storage rsync --recursive --delete-unmatched-destination-objects \
-            "${MODEL_CACHE}" "gs://${PROJECT_ID}-models/fastembed"
+          tar -czf /tmp/model_cache.tar.gz -C "${MODEL_CACHE}" .
+          gcloud storage cp /tmp/model_cache.tar.gz "gs://${PROJECT_ID}-models/fastembed/model_cache.tar.gz"

@@ -49,11 +49,12 @@ jobs:
         working-directory: backend
         run: uv run pytest -q
 
-      # The embedding model is mirrored in GCS by model-sync.yml. Seeding and the image build read it from there,
-      # so the runner never contacts Hugging Face.
+      # The embedding model is mirrored in GCS by model-sync.yml as a tarball (preserving Hugging Face
+      # cache symlinks). Seeding and the image build read it from there, never contacting Hugging Face.
       - name: Fetch embedding model cache from GCS
         run: |
-          gcloud storage rsync --recursive "gs://${PROJECT_ID}-models/fastembed" "${MODEL_CACHE}"
+          mkdir -p "${MODEL_CACHE}"
+          gcloud storage cp "gs://${PROJECT_ID}-models/fastembed/model_cache.tar.gz" - | tar -xzf - -C "${MODEL_CACHE}"
 
       # Runs on GitHub-hosted runners, so no VPN or local port 5432 access is needed.
       # Uses the unpooled Neon URL, which is recommended for DDL migrations.
