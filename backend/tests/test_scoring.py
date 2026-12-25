@@ -1,6 +1,8 @@
 from services.scoring import (
     Grading,
+    damerau_levenshtein,
     is_repeated_past_life_answer,
+    max_typo_edits,
     normalize_answer,
     score_depth,
     tier_for_depth,
@@ -62,6 +64,22 @@ def test_anchor_must_match_whole_words():
 
 def test_blank_guess_scores_zero():
     assert score_depth(Q1, "   ") == 0
+
+
+def test_damerau_levenshtein_counts_substitutions_insertions_and_swaps():
+    assert damerau_levenshtein("cork", "cork") == 0
+    assert damerau_levenshtein("cork", "crok") == 1  # substitution
+    assert damerau_levenshtein("dubln", "dublin") == 1  # insertion
+    assert damerau_levenshtein("ab", "ba") == 1  # adjacent transposition
+    assert damerau_levenshtein("cork", "paris") == 4
+
+
+def test_typo_budget_grows_with_answer_length():
+    assert max_typo_edits(3) == 0
+    assert max_typo_edits(4) == 1
+    assert max_typo_edits(5) == 1
+    assert max_typo_edits(10) == 2
+    assert max_typo_edits(18) == 3
 
 
 def test_repeated_past_life_answer_is_flagged():

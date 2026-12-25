@@ -53,8 +53,14 @@ def test_strong_exact_bucket_match_earns_full_depth():
     assert semantic_depth(BucketScores(exact=0.95, near_miss=0.5, decoy=0.0)) == 2000
 
 
-def test_decoy_rivaling_best_positive_bucket_zeroes_the_score():
-    assert semantic_depth(BucketScores(exact=0.0, near_miss=0.82, decoy=0.80)) == 0
+def test_decoy_tying_best_positive_bucket_keeps_partial_credit():
+    # A broad near-miss that is about as close to a decoy still earns partial depth.
+    # (0.82 - 0.55) / 0.33 * 18 = 14.7 steps, rounds to 15 steps = 1500m.
+    assert semantic_depth(BucketScores(exact=0.0, near_miss=0.82, decoy=0.80)) == 1500
+
+
+def test_decoy_clearly_beating_best_positive_bucket_zeroes_the_score():
+    assert semantic_depth(BucketScores(exact=0.0, near_miss=0.82, decoy=0.86)) == 0
 
 
 def test_decoy_far_below_best_positive_bucket_does_not_penalize():
@@ -110,9 +116,82 @@ def test_unrelated_guess_is_still_water():
 
 def test_keyword_fallback_when_no_embeddings_are_stored():
     embedder = FakeEmbedder()
-    outcome = score_guess(Q1, "Ireland, Cork", [], embedder.embed_one)
+    outcome = score_guess(Q1, "Ireland, Munster", [], embedder.embed_one)
     assert outcome.depth_gained_m == 1200
+    assert outcome.stage == "keyword"
     assert embedder.calls == 0
+
+
+def test_typo_of_exact_answer_earns_full_depth_without_embedding():
+    embedder = FakeEmbedder()
+    outcome = score_guess(Q1, "Crok", [], embedder.embed_one)
+    assert outcome.depth_gained_m == 2000
+    assert outcome.stage == "typo"
+    assert embedder.calls == 0
+
+
+def test_typo_of_long_answer_earns_full_depth():
+    oppenheimer = Grading(
+        canonical_answer="J. Robert Oppenheimer",
+        aliases=["oppenheimer"],
+        anchors=["los alamos"],
+        decoys=["Einstein"],
+    )
+    outcome = score_guess(oppenheimer, "Openheimer", [], FakeEmbedder().embed_one)
+    assert outcome.depth_gained_m == 2000
+
+
+def test_typo_of_decoy_is_zero_without_embedding():
+    embedder = FakeEmbedder()
+    outcome = score_guess(Q1, "Dubln", [], embedder.embed_one)
+    assert outcome.depth_gained_m == 0
+    assert outcome.stage == "typo"
+    assert embedder.calls == 0
+
+
+def test_short_words_get_no_typo_slack():
+    # "Tim" is not a typo of a 3-letter target, so it must not match via edit distance.
+    short = Grading(canonical_answer="Jim", aliases=[], anchors=[], decoys=["Tom"])
+    outcome = score_guess(short, "Tim", [], FakeEmbedder().embed_one)
+    assert outcome.stage != "typo"
+
+
+def test_answer_contained_in_filler_sentence_earns_full_depth():
+    embedder = FakeEmbedder()
+    outcome = score_guess(Q1, "I think it was Cork", [], embedder.embed_one)
+    assert outcome.depth_gained_m == 2000
+    assert outcome.stage == "containment"
+    assert embedder.calls == 0
+
+
+def test_decoy_contained_in_filler_sentence_is_zero():
+    embedder = FakeEmbedder()
+    outcome = score_guess(Q1, "Maybe Dublin?", [], embedder.embed_one)
+    assert outcome.depth_gained_m == 0
+    assert outcome.stage == "containment"
+    assert embedder.calls == 0
+
+
+def test_mixed_exact_and_decoy_containment_falls_through_to_embeddings():
+    embedder = FakeEmbedder()
+    vectors = _vectors(
+        embedder,
+        [("exact", "cork"), ("decoy", "dublin"), ("near_miss", "ireland")],
+    )
+    calls_before_scoring = embedder.calls
+    outcome = score_guess(Q1, "Cork or Dublin", vectors, embedder.embed_one)
+    assert outcome.stage == "semantic"
+    assert outcome.scores is not None
+    assert embedder.calls == calls_before_scoring + 1
+
+
+def test_semantic_outcome_carries_bucket_scores_for_logging():
+    embedder = FakeEmbedder()
+    vectors = _vectors(embedder, [("near_miss", "ireland"), ("exact", "cork")])
+    outcome = score_guess(Q1, "Paris", vectors, embedder.embed_one)
+    assert outcome.stage == "semantic"
+    assert outcome.scores is not None
+    assert 0.0 <= outcome.scores.near_miss <= 1.0
 
 
 def test_seed_buckets_and_embeds_every_anchor(

@@ -1,5 +1,6 @@
 """Game-agnostic routes. Every endpoint is scoped by `{game_slug}`."""
 
+import logging
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -21,14 +22,31 @@ from services.scoring import (
     BUCKET_DECOY,
     BUCKET_NEAR_MISS,
     Grading,
+    ScoreOutcome,
     is_repeated_past_life_answer,
     score_guess,
 )
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/games", tags=["games"])
 
 SessionDep = Annotated[Session, Depends(get_session)]
 EmbedderDep = Annotated[Embedder, Depends(get_embedder)]
+
+
+def _log_outcome(game_slug: str, question_id: str, outcome: ScoreOutcome) -> None:
+    """One structured line per guess so Cloud Run logs show the raw similarities for threshold tuning."""
+    scores = outcome.scores
+    logger.info(
+        "score game=%s question=%s stage=%s depth_m=%s exact_sim=%s near_miss_sim=%s decoy_sim=%s",
+        game_slug,
+        question_id,
+        outcome.stage,
+        outcome.depth_gained_m,
+        None if scores is None else round(scores.exact, 4),
+        None if scores is None else round(scores.near_miss, 4),
+        None if scores is None else round(scores.decoy, 4),
+    )
 
 
 def _active_game(session: Session, game_slug: str) -> Game:
@@ -129,6 +147,7 @@ def score(
     ]
     outcome = score_guess(grading, body.guess, anchor_vectors, embedder.embed_one)
     depth_gained_m = outcome.depth_gained_m
+    _log_outcome(game_slug, question.question_key, outcome)
     insight_tier = outcome.insight_tier
 
     creature = game.theme_config["creatures"][level_key]
