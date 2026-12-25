@@ -20,9 +20,14 @@ Q1 = Grading(
 )
 
 
-def _vectors(embedder: FakeEmbedder, pairs: list[tuple[str, str]]) -> list[tuple[str, list[float]]]:
+def _vectors(
+    embedder: FakeEmbedder, pairs: list[tuple[str, str]]
+) -> list[tuple[str, list[float]]]:
     texts = [text for _, text in pairs]
-    return [(kind, vector) for (kind, _), vector in zip(pairs, embedder.embed_many(texts), strict=True)]
+    return [
+        (kind, vector)
+        for (kind, _), vector in zip(pairs, embedder.embed_many(texts), strict=True)
+    ]
 
 
 def test_cosine_similarity_of_identical_and_orthogonal_vectors():
@@ -84,7 +89,10 @@ def test_guess_mixing_decoy_and_anchor_is_red_herring():
 
 def test_semantic_near_miss_earns_partial_depth():
     embedder = FakeEmbedder()
-    vectors = _vectors(embedder, [("near_miss", "ireland"), ("near_miss", "munster"), ("exact", "cork")])
+    vectors = _vectors(
+        embedder,
+        [("near_miss", "ireland"), ("near_miss", "munster"), ("exact", "cork")],
+    )
     outcome = score_guess(Q1, "Ireland", vectors, embedder.embed_one)
     assert outcome.depth_gained_m == 1800
     assert outcome.insight_tier == "past_life_echo"
@@ -92,7 +100,9 @@ def test_semantic_near_miss_earns_partial_depth():
 
 def test_unrelated_guess_is_still_water():
     embedder = FakeEmbedder()
-    vectors = _vectors(embedder, [("near_miss", "ireland"), ("exact", "cork"), ("decoy", "dublin")])
+    vectors = _vectors(
+        embedder, [("near_miss", "ireland"), ("exact", "cork"), ("decoy", "dublin")]
+    )
     outcome = score_guess(Q1, "Paris", vectors, embedder.embed_one)
     assert outcome.depth_gained_m == 0
     assert outcome.insight_tier == "still_water"
@@ -105,7 +115,9 @@ def test_keyword_fallback_when_no_embeddings_are_stored():
     assert embedder.calls == 0
 
 
-def test_seed_buckets_and_embeds_every_anchor(session_factory, fake_embedder: FakeEmbedder):
+def test_seed_buckets_and_embeds_every_anchor(
+    session_factory, fake_embedder: FakeEmbedder
+):
     with session_factory() as session:
         anchors = session.scalars(select(QuestionAnchor)).all()
         types = {a.anchor_type for a in anchors}
@@ -158,4 +170,3 @@ def test_score_route_zeroes_decoy_answer(client):
     body = response.json()
     assert body["depthGainedM"] == 0
     assert body["insightTier"] == "still_water"
-

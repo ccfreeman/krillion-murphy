@@ -12,6 +12,14 @@ persona_prompt: >-
 # Descent data (questions, answers, anchors). Path is relative to this manifest.
 descent_file: ../../data/descents/sample.json
 
+# Days before a question can reappear in a new descent.
+question_cooldown_days: 30
+
+# Ordered levels, shallowest first. A descent has exactly one question per level.
+levels: [surface, twilight, midnight, abyss, trench]
+# Allowed question difficulty values.
+difficulties: [surface, twilight, midnight, abyss, trench]
+
 # Per-depth creature copy, keyed by depth tier. Mirrors frontend/src/data/creatures.ts.
 theme_config:
   creatures:

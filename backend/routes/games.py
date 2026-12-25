@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from db import get_session
-from orm import Descent, Game, Question
+from orm import Descent, DescentQuestion, Game, Question
 from schemas import (
     DescentResponse,
     GameConfig,
@@ -40,8 +40,13 @@ def _active_game(session: Session, game_slug: str) -> Game:
 
 @router.get("", response_model=list[GameSummary])
 def list_games(session: SessionDep) -> list[GameSummary]:
-    games = session.scalars(select(Game).where(Game.is_active.is_(True)).order_by(Game.slug))
-    return [GameSummary(slug=g.slug, title=g.title, creature_name=g.creature_name) for g in games]
+    games = session.scalars(
+        select(Game).where(Game.is_active.is_(True)).order_by(Game.slug)
+    )
+    return [
+        GameSummary(slug=g.slug, title=g.title, creature_name=g.creature_name)
+        for g in games
+    ]
 
 
 @router.get("/{game_slug}/config", response_model=GameConfig)
@@ -65,19 +70,21 @@ def get_today_descent(game_slug: str, session: SessionDep) -> DescentResponse:
         .limit(1)
     ).one_or_none()
     if descent is None:
-        raise HTTPException(status_code=404, detail=f"No published descent for '{game_slug}'")
+        raise HTTPException(
+            status_code=404, detail=f"No published descent for '{game_slug}'"
+        )
 
     return DescentResponse(
         descent_id=descent.descent_key,
         questions=[
             PublicQuestion(
-                id=q.question_key,
-                depth=q.depth_tier,
-                difficulty=q.difficulty,
-                prompt=q.prompt,
-                hint=q.hint,
+                id=link.question.question_key,
+                depth=link.level_key,
+                difficulty=link.question.difficulty,
+                prompt=link.question.prompt,
+                hint=link.question.hint,
             )
-            for q in descent.questions
+            for link in descent.descent_questions
         ],
     )
 
@@ -91,15 +98,23 @@ def score(
 ) -> ScoreResponse:
     game = _active_game(session, game_slug)
     # A question only exists under the game that owns it, so a cross-game id is a 404.
-    question = session.scalars(
-        select(Question)
-        .join(Descent, Question.descent_id == Descent.id)
-        .where(Question.game_slug == game_slug, Question.question_key == body.question_id)
+    # The level comes from the most recent descent that uses this question.
+    row = session.execute(
+        select(Question, DescentQuestion.level_key)
+        .join(DescentQuestion, DescentQuestion.question_id == Question.id)
+        .join(Descent, Descent.id == DescentQuestion.descent_id)
+        .where(
+            Question.game_slug == game_slug, Question.question_key == body.question_id
+        )
         .order_by(Descent.descent_date.desc())
         .limit(1)
-    ).one_or_none()
-    if question is None:
-        raise HTTPException(status_code=404, detail=f"Unknown question '{body.question_id}' for '{game_slug}'")
+    ).first()
+    if row is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Unknown question '{body.question_id}' for '{game_slug}'",
+        )
+    question, level_key = row
 
     grading = Grading(
         canonical_answer=question.canonical_answer,
@@ -108,13 +123,15 @@ def score(
         decoys=[a.text for a in question.anchors if a.anchor_type == BUCKET_DECOY],
     )
     anchor_vectors = [
-        (a.anchor_type, list(a.embedding)) for a in question.anchors if a.embedding is not None
+        (a.anchor_type, list(a.embedding))
+        for a in question.anchors
+        if a.embedding is not None
     ]
     outcome = score_guess(grading, body.guess, anchor_vectors, embedder.embed_one)
     depth_gained_m = outcome.depth_gained_m
     insight_tier = outcome.insight_tier
 
-    creature = game.theme_config["creatures"][question.depth_tier]
+    creature = game.theme_config["creatures"][level_key]
     if body.timed_out and depth_gained_m == 0:
         flavor_text = creature["timeout_reaction"]
     else:
@@ -127,5 +144,7 @@ def score(
         insight_tier=insight_tier,
         flavor_text=flavor_text,
         timed_out=body.timed_out,
-        repeated_past_life_answer=is_repeated_past_life_answer(body.guess, body.prior_guesses),
+        repeated_past_life_answer=is_repeated_past_life_answer(
+            body.guess, body.prior_guesses
+        ),
     )

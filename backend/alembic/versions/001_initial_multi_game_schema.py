@@ -46,7 +46,12 @@ def upgrade() -> None:
     op.create_table(
         "questions",
         sa.Column("id", sa.Uuid(), primary_key=True),
-        sa.Column("descent_id", sa.Uuid(), sa.ForeignKey("descents.id", ondelete="CASCADE"), nullable=False),
+        sa.Column(
+            "descent_id",
+            sa.Uuid(),
+            sa.ForeignKey("descents.id", ondelete="CASCADE"),
+            nullable=False,
+        ),
         sa.Column("game_slug", sa.Text(), sa.ForeignKey("games.slug"), nullable=False),
         sa.Column("question_key", sa.Text(), nullable=False),
         sa.Column("depth_tier", sa.Text(), nullable=False),
@@ -57,14 +62,23 @@ def upgrade() -> None:
         sa.Column("canonical_answer", sa.Text(), nullable=False),
         sa.Column("aliases", postgresql.JSONB(), nullable=False),
         sa.Column("position", sa.Integer(), nullable=False),
-        sa.UniqueConstraint("descent_id", "question_key", name="uq_questions_descent_key"),
+        sa.UniqueConstraint(
+            "descent_id", "question_key", name="uq_questions_descent_key"
+        ),
     )
-    op.create_index("ix_questions_descent_position", "questions", ["descent_id", "position"])
+    op.create_index(
+        "ix_questions_descent_position", "questions", ["descent_id", "position"]
+    )
 
     op.create_table(
         "question_anchors",
         sa.Column("id", sa.Uuid(), primary_key=True),
-        sa.Column("question_id", sa.Uuid(), sa.ForeignKey("questions.id", ondelete="CASCADE"), nullable=False),
+        sa.Column(
+            "question_id",
+            sa.Uuid(),
+            sa.ForeignKey("questions.id", ondelete="CASCADE"),
+            nullable=False,
+        ),
         sa.Column("anchor_type", sa.Text(), nullable=False, server_default="anchor"),
         sa.Column("text", sa.Text(), nullable=False),
     )
