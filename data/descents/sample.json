@@ -4,62 +4,164 @@
     {
       "id": "q1",
       "depth": "surface",
-      "difficulty": "surface",
-      "creature": "moon-jelly",
+      "difficulty": "easy",
       "prompt": "Where were you born?",
       "canonicalAnswer": "Cork",
-      "aliases": ["cork city", "county cork", "douglas"],
-      "anchors": ["ireland", "irish", "cork", "munster", "douglas"],
-      "decoys": ["Dublin", "Belfast", "Galway"],
-      "hint": "Southern Ireland."
+      "aliases": [
+        "cork city",
+        "county cork",
+        "cork ireland",
+        "douglas",
+        "douglas cork"
+      ],
+      "anchors": [
+        "ireland",
+        "irish",
+        "cork",
+        "munster",
+        "douglas",
+        "southern ireland",
+        "republic of ireland",
+        "river lee",
+        "rebel county"
+      ],
+      "decoys": [
+        "Dublin",
+        "Belfast",
+        "Galway",
+        "Limerick",
+        "London",
+        "Waterford"
+      ],
+      "hint": "A southern harbor city, second-largest in its republic."
     },
     {
       "id": "q2",
       "depth": "twilight",
-      "difficulty": "twilight",
-      "creature": "lanternfish",
-      "prompt": "What 2002 zombie film made you famous?",
+      "difficulty": "easy",
+      "prompt": "What 2002 post-apocalyptic film launched you to international fame?",
       "canonicalAnswer": "28 Days Later",
-      "aliases": ["twenty eight days later", "28 days later"],
-      "anchors": ["danny boyle", "zombie", "zombies", "infected", "london", "jim"],
-      "decoys": ["28 Weeks Later", "Dawn of the Dead", "Shaun of the Dead"],
-      "hint": "Count the days."
+      "aliases": [
+        "twenty eight days later",
+        "twenty-eight days later",
+        "28 days later film",
+        "28 days"
+      ],
+      "anchors": [
+        "danny boyle",
+        "alex garland",
+        "rage virus",
+        "empty london",
+        "bicycle courier",
+        "hospital coma",
+        "zombie movie",
+        "infected",
+        "jim"
+      ],
+      "decoys": [
+        "28 Weeks Later",
+        "28 Years Later",
+        "Dawn of the Dead",
+        "Shaun of the Dead",
+        "World War Z",
+        "Sunshine"
+      ],
+      "hint": "Waking alone to an empty capital, four weeks after an outbreak."
     },
     {
       "id": "q3",
       "depth": "midnight",
-      "difficulty": "midnight",
-      "creature": "nautilus",
-      "prompt": "Who did you play in Peaky Blinders?",
+      "difficulty": "medium",
+      "prompt": "Which Birmingham gang leader did you play across six seasons of Peaky Blinders?",
       "canonicalAnswer": "Tommy Shelby",
-      "aliases": ["tommy", "thomas shelby", "shelby"],
-      "anchors": ["peaky blinders", "birmingham", "shelby", "gang", "flat cap", "arthur"],
-      "decoys": ["Arthur Shelby", "Alfie Solomons", "John Shelby"],
-      "hint": "Leader of the Shelby family."
+      "aliases": [
+        "tommy",
+        "thomas shelby",
+        "thomas michael shelby",
+        "mr shelby",
+        "shelby"
+      ],
+      "anchors": [
+        "peaky blinders",
+        "birmingham gangster",
+        "small heath",
+        "razor blade flat cap",
+        "shelby family leader",
+        "garrison pub",
+        "world war one veteran"
+      ],
+      "decoys": [
+        "Arthur Shelby",
+        "John Shelby",
+        "Polly Gray",
+        "Alfie Solomons",
+        "Ada Shelby",
+        "Michael Gray",
+        "Luca Changretta"
+      ],
+      "hint": "The brooding mastermind behind an illicit post-war betting empire."
     },
     {
       "id": "q4",
       "depth": "abyss",
-      "difficulty": "abyss",
-      "creature": "giant-oarfish",
-      "prompt": "You won an Oscar portraying this physicist.",
+      "difficulty": "medium",
+      "prompt": "You won the Academy Award for Best Actor portraying which American physicist?",
       "canonicalAnswer": "J. Robert Oppenheimer",
-      "aliases": ["robert oppenheimer", "oppenheimer", "j robert oppenheimer"],
-      "anchors": ["nolan", "atomic bomb", "los alamos", "manhattan project", "physicist", "destroyer of worlds"],
-      "decoys": ["Albert Einstein", "Richard Feynman", "Niels Bohr"],
-      "hint": "Directed by Christopher Nolan."
+      "aliases": [
+        "robert oppenheimer",
+        "oppenheimer",
+        "j robert oppenheimer",
+        "julius robert oppenheimer",
+        "oppenheimer, robert"
+      ],
+      "anchors": [
+        "father of the atomic bomb",
+        "manhattan project director",
+        "los alamos",
+        "trinity test",
+        "theoretical physicist",
+        "christopher nolan biopic",
+        "destroyer of worlds"
+      ],
+      "decoys": [
+        "Albert Einstein",
+        "Richard Feynman",
+        "Niels Bohr",
+        "Enrico Fermi",
+        "Edward Teller",
+        "Lewis Strauss"
+      ],
+      "hint": "He directed the secret desert laboratory behind the first nuclear weapon."
     },
     {
       "id": "q5",
       "depth": "trench",
-      "difficulty": "trench",
-      "creature": "anglerfish",
-      "prompt": "You played Bill Furlong, a coal merchant. What was the film?",
+      "difficulty": "hard",
+      "prompt": "In what 2024 drama did you play Bill Furlong, a quiet coal merchant in 1985 Ireland?",
       "canonicalAnswer": "Small Things Like These",
-      "aliases": ["small things like these film"],
-      "anchors": ["claire keegan", "bill furlong", "coal", "convent", "new ross", "ireland"],
-      "decoys": ["Brooklyn", "The Banshees of Inisherin", "Disco Boy"],
-      "hint": "Based on a Claire Keegan novella."
+      "aliases": [
+        "small things like these film",
+        "small things like these movie"
+      ],
+      "anchors": [
+        "claire keegan",
+        "bill furlong",
+        "magdalene laundries",
+        "new ross",
+        "county wexford",
+        "irish coal merchant",
+        "local convent",
+        "tim mielants"
+      ],
+      "decoys": [
+        "Brooklyn",
+        "The Banshees of Inisherin",
+        "The Wind That Shakes the Barley",
+        "Disco Pigs",
+        "Breakfast on Pluto",
+        "The Quiet Girl"
+      ],
+      "hint": "A quiet Christmas story about uncovering a small town's unspoken secret."
     }
   ]
 }

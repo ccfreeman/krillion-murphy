@@ -41,9 +41,9 @@ def test_today_descent_hides_grading_data(client: TestClient):
     assert first == {
         "id": "q1",
         "depth": "surface",
-        "difficulty": "surface",
+        "difficulty": "easy",
         "prompt": "Where were you born?",
-        "hint": "Southern Ireland.",
+        "hint": "A southern harbor city, second-largest in its republic.",
     }
     for leaked in ("canonicalAnswer", "aliases", "anchors"):
         assert leaked not in first
