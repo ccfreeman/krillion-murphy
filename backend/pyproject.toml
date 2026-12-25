@@ -19,3 +19,8 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.8",
 ]
+
+[tool.ruff]
+target-version = "py314"
+# Backend modules (routes, services, tests, ...) are first-party. This also applies when ruff runs from the repo root.
+src = ["."]
